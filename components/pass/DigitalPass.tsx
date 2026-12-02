@@ -29,7 +29,7 @@ export function DigitalPass({
   currentStep = 1,
 }: DigitalPassProps) {
   // Submission link URL encoded in the pass
-  const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://wildstone.vigorspace.co";
+  const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://wildhaibro.vigorspace.co";
   const submitUrl = `${appBaseUrl}/s/${token}`;
 
   return (
