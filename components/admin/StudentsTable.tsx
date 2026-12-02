@@ -56,8 +56,8 @@ export function StudentsTable({
         >
           <span className="admin-label">Search</span>
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-bone/40" />
-            <input name="q" defaultValue={sp.get("q") || ""} key={sp.get("q") || ""} className="admin-input !pl-9" placeholder="Name, email, phone, WILD-/GIFT- code" />
+            <Search className="w-[16px] h-[16px] absolute left-[12px] top-1/2 -translate-y-1/2 text-bone/40" />
+            <input name="q" defaultValue={sp.get("q") || ""} key={sp.get("q") || ""} className="admin-input !pl-[38px]" placeholder="Name, email, phone, WILD-/GIFT- code" />
           </div>
         </form>
         <label>
@@ -114,7 +114,7 @@ export function StudentsTable({
           )}
         </p>
         <a className="admin-btn" href={`/api/admin/participants?${exportQuery.toString()}`}>
-          <Download className="w-4 h-4" /> Export CSV
+          <Download className="w-[16px] h-[16px]" /> Export CSV
         </a>
       </div>
 

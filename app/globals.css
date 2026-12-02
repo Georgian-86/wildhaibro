@@ -177,7 +177,8 @@ body {
   border-radius: 3px;
 }
 
-/* ---------- Admin panel primitives ---------- */
+/* ---------- Admin panel primitives (in a layer so utilities can override) ---------- */
+@layer components {
 .admin-label {
   display: block;
   font-family: var(--font-label);
@@ -236,4 +237,5 @@ body {
   background: var(--color-ink-2);
   border: 1px solid color-mix(in srgb, var(--color-bone) 15%, transparent);
   border-radius: 2px;
+}
 }

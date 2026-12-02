@@ -19,6 +19,7 @@ export function AdminNav({ staffName }: { staffName: string }) {
     window.location.href = "/admin/login";
   };
   return (
+    <>
     <header className="sticky top-0 z-30 bg-ink/95 backdrop-blur border-b border-bone/15">
       <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-4">
         <Link href="/admin" className="font-[family-name:var(--font-display)] text-sm text-wild-orange whitespace-nowrap">
@@ -36,7 +37,7 @@ export function AdminNav({ staffName }: { staffName: string }) {
                   on ? "text-ink bg-wild-orange" : "text-bone/70 hover:text-bone hover:bg-bone/10"
                 }`}
               >
-                <Icon className="w-4 h-4" /> {label}
+                <Icon className="w-[16px] h-[16px]" /> {label}
               </Link>
             );
           })}
@@ -46,11 +47,12 @@ export function AdminNav({ staffName }: { staffName: string }) {
             {staffName}
           </span>
           <button onClick={logout} className="admin-btn !min-h-[34px] !px-2.5" aria-label="Sign out">
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-[16px] h-[16px]" />
           </button>
         </div>
       </div>
-      {/* Mobile bottom tab bar */}
+    </header>
+      {/* Mobile bottom tab bar (outside the header: its backdrop-filter would trap position:fixed) */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ink border-t border-bone/15 grid grid-cols-5" aria-label="Admin">
         {LINKS.map(({ href, label, icon: Icon }) => {
           const on = href === "/admin" ? path === "/admin" : path.startsWith(href);
@@ -63,11 +65,11 @@ export function AdminNav({ staffName }: { staffName: string }) {
                 on ? "text-wild-orange" : "text-bone/60"
               }`}
             >
-              <Icon className="w-5 h-5" /> {label}
+              <Icon className="w-[20px] h-[20px]" /> {label}
             </Link>
           );
         })}
       </nav>
-    </header>
+    </>
   );
 }

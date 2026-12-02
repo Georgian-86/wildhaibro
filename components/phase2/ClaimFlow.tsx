@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Gift, Check, Ban } from "lucide-react";
@@ -29,11 +29,16 @@ function product(id: string) {
 
 /** Phase 2 step 2 → reward animation → claim card. */
 export function ClaimFlow({ token, initialClaim, firstName }: { token: string; initialClaim: ClientClaim | null; firstName: string }) {
+  const router = useRouter();
   const [claim, setClaim] = useState<ClientClaim | null>(initialClaim);
   const [revealing, setRevealing] = useState(false);
+  const finishReveal = useCallback(() => {
+    setRevealing(false);
+    router.refresh(); // updates the phase tracker above
+  }, [router]);
 
   if (claim && !revealing) return <ClaimCard claim={claim} />;
-  if (claim && revealing) return <RewardReveal claim={claim} firstName={firstName} onDone={() => setRevealing(false)} />;
+  if (claim && revealing) return <RewardReveal claim={claim} firstName={firstName} onDone={finishReveal} />;
   return (
     <VariantPicker
       token={token}
@@ -96,10 +101,10 @@ function VariantPicker({ token, onClaimed }: { token: string; onClaimed: (c: Cli
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={BOTTLE_IMG[p.id]} alt="" className="w-full aspect-[3/4] object-cover mb-2 bg-ink" loading="lazy" />
               <span className="block font-[family-name:var(--font-label)] text-xs text-bone uppercase font-bold">{p.name}</span>
-              <span className="block h-1 mt-1.5 mx-auto w-8" style={{ backgroundColor: p.color }} />
+              <span className="block h-[4px] mt-1.5 mx-auto w-[32px]" style={{ backgroundColor: p.color }} />
               {on && (
-                <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-wild-orange text-ink flex items-center justify-center">
-                  <Check className="w-4 h-4 stroke-[3]" />
+                <span className="absolute top-1.5 right-1.5 w-[24px] h-[24px] rounded-full bg-wild-orange text-ink flex items-center justify-center">
+                  <Check className="w-[16px] h-[16px] stroke-[3]" />
                 </span>
               )}
             </button>
@@ -224,19 +229,19 @@ function ClaimCard({ claim }: { claim: ClientClaim }) {
             )}
             {status === "redeemed" && (
               <p className="inline-flex items-center gap-2 mt-3 mb-5 px-3 py-1.5 bg-green-500/15 border border-green-500/50 text-green-400 font-[family-name:var(--font-label)] text-xs font-bold uppercase">
-                <Check className="w-4 h-4" /> Collected at {when}
+                <Check className="w-[16px] h-[16px]" /> Collected at {when}
               </p>
             )}
             {status === "void" && (
               <p className="inline-flex items-center gap-2 mt-3 mb-5 px-3 py-1.5 bg-logo-red/15 border border-logo-red/50 text-logo-red font-[family-name:var(--font-label)] text-xs font-bold uppercase">
-                <Ban className="w-4 h-4" /> This code was voided. Please see the staff.
+                <Ban className="w-[16px] h-[16px]" /> This code was voided. Please see the staff.
               </p>
             )}
 
             <div className={`mx-auto w-fit p-3 bg-bone ${status !== "ready" ? "opacity-30 grayscale" : ""}`}>
               <QrCode value={`WHB-GIFT:${claim.claim_code}`} size={180} />
             </div>
-            <p className="mt-4 font-mono text-2xl sm:text-3xl tracking-[0.2em] text-bone font-bold select-all">{claim.claim_code}</p>
+            <p className="mt-4 font-mono text-2xl sm:text-3xl tracking-[0.08em] whitespace-nowrap text-bone font-bold select-all">{claim.claim_code}</p>
             <p className="font-[family-name:var(--font-body)] text-[11px] text-bone/50 mt-1">One sample per person. Code works once.</p>
           </div>
         </CornerBrackets>

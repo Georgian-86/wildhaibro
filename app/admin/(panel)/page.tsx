@@ -22,7 +22,7 @@ function Tile({ label, value, sub }: { label: string; value: number; sub?: strin
 
 function Bar({ value, max, color = "var(--color-wild-orange)", label }: { value: number; max: number; color?: string; label: string }) {
   return (
-    <div className="h-2 bg-bone/10 w-full" role="img" aria-label={label}>
+    <div className="h-[8px] bg-bone/10 w-full" role="img" aria-label={label}>
       <div className="h-full" style={{ width: `${pct(value, max)}%`, backgroundColor: color }} />
     </div>
   );
@@ -45,10 +45,10 @@ export default async function Dashboard() {
         </div>
         <div className="flex gap-2">
           <Link href="/admin/scan?mode=attendance" className="admin-btn-primary">
-            <ScanLine className="w-4 h-4" /> Scan attendance
+            <ScanLine className="w-[16px] h-[16px]" /> Scan attendance
           </Link>
           <Link href="/admin/scan?mode=gift" className="admin-btn">
-            <Gift className="w-4 h-4" /> Scan gifts
+            <Gift className="w-[16px] h-[16px]" /> Scan gifts
           </Link>
         </div>
       </div>

@@ -162,7 +162,7 @@ export function ScannerPanel({ colleges, initialMode }: { colleges: College[]; i
             </select>
           </label>
           <button className="admin-btn" onClick={() => setCameraOn((v) => !v)}>
-            {cameraOn ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />} {cameraOn ? "Stop camera" : "Start camera"}
+            {cameraOn ? <CameraOff className="w-[16px] h-[16px]" /> : <Camera className="w-[16px] h-[16px]" />} {cameraOn ? "Stop camera" : "Start camera"}
           </button>
         </div>
 
@@ -182,7 +182,7 @@ export function ScannerPanel({ colleges, initialMode }: { colleges: College[]; i
             />
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-bone/60 text-sm gap-2">
-              <CameraOff className="w-8 h-8" />
+              <CameraOff className="w-[32px] h-[32px]" />
               {cameraError ? (
                 <>
                   <p>Camera unavailable: {cameraError}</p>
@@ -215,9 +215,9 @@ export function ScannerPanel({ colleges, initialMode }: { colleges: College[]; i
           <label className="flex-1">
             <span className="sr-only">Type a code</span>
             <div className="relative">
-              <Keyboard className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-bone/40" />
+              <Keyboard className="w-[16px] h-[16px] absolute left-[12px] top-1/2 -translate-y-1/2 text-bone/40" />
               <input
-                className="admin-input !pl-9 uppercase"
+                className="admin-input !pl-[38px] uppercase"
                 value={manual}
                 onChange={(e) => setManual(e.target.value)}
                 placeholder={mode === "attendance" ? "Pass code, e.g. WILD-7K2M" : "Gift code, e.g. GIFT-7KQ2MX"}
@@ -239,11 +239,11 @@ export function ScannerPanel({ colleges, initialMode }: { colleges: College[]; i
             <div className={`border-2 p-4 ${tone}`}>
               <div className="flex items-start gap-3">
                 {current.result === "ok" && !current.undone ? (
-                  <CheckCircle2 className="w-8 h-8 text-green-400 shrink-0" />
+                  <CheckCircle2 className="w-[32px] h-[32px] text-green-400 shrink-0" />
                 ) : current.result === "already" && mode === "attendance" ? (
-                  <AlertTriangle className="w-8 h-8 text-amber-400 shrink-0" />
+                  <AlertTriangle className="w-[32px] h-[32px] text-amber-400 shrink-0" />
                 ) : (
-                  <XCircle className="w-8 h-8 text-logo-red shrink-0" />
+                  <XCircle className="w-[32px] h-[32px] text-logo-red shrink-0" />
                 )}
                 <div className="min-w-0">
                   <p className="font-[family-name:var(--font-display)] text-lg text-bone leading-tight">
@@ -286,7 +286,7 @@ export function ScannerPanel({ colleges, initialMode }: { colleges: College[]; i
             {log.map((e) => (
               <li key={e.id} className="px-3 py-2 flex items-center gap-2 text-sm">
                 <span
-                  className={`w-2 h-2 rounded-full shrink-0 ${e.undone ? "bg-bone/30" : e.result === "ok" ? "bg-green-500" : e.result === "already" ? "bg-amber-400" : "bg-logo-red"}`}
+                  className={`w-[8px] h-[8px] rounded-full shrink-0 ${e.undone ? "bg-bone/30" : e.result === "ok" ? "bg-green-500" : e.result === "already" ? "bg-amber-400" : "bg-logo-red"}`}
                 />
                 <span className="min-w-0 flex-1 truncate">
                   {e.participant?.name || e.message}

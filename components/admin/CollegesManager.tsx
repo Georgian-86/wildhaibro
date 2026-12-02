@@ -74,7 +74,7 @@ export function CollegesManager({ colleges, registered }: { colleges: College[];
   return (
     <div className="space-y-4">
       <button className="admin-btn-primary" onClick={() => open()}>
-        <Plus className="w-4 h-4" /> Add college
+        <Plus className="w-[16px] h-[16px]" /> Add college
       </button>
 
       {editing && (
@@ -112,7 +112,7 @@ export function CollegesManager({ colleges, registered }: { colleges: College[];
             <input type="number" min={0} className="admin-input" value={form.sortOrder} onChange={(e) => set("sortOrder", Number(e.target.value))} />
           </label>
           <label className="flex items-center gap-2 self-end min-h-[42px]">
-            <input type="checkbox" className="accent-wild-orange w-4 h-4" checked={form.isActive} onChange={(e) => set("isActive", e.target.checked)} />
+            <input type="checkbox" className="accent-wild-orange w-[16px] h-[16px]" checked={form.isActive} onChange={(e) => set("isActive", e.target.checked)} />
             <span className="text-sm">Active (shown on site &amp; registration)</span>
           </label>
           {error && <p className="sm:col-span-2 lg:col-span-4 text-logo-red text-sm font-bold">{error}</p>}
@@ -163,7 +163,7 @@ export function CollegesManager({ colleges, registered }: { colleges: College[];
                   <td className="px-3 py-2">
                     <div className="flex gap-1 justify-end">
                       <button className="admin-btn !min-h-[32px] !px-2" onClick={() => open(c)} aria-label={`Edit ${c.name}`}>
-                        <Pencil className="w-4 h-4" />
+                        <Pencil className="w-[16px] h-[16px]" />
                       </button>
                       <button
                         className="admin-btn !min-h-[32px] !px-2"
@@ -172,7 +172,7 @@ export function CollegesManager({ colleges, registered }: { colleges: College[];
                         title={n > 0 ? "Has registrations — deactivate instead" : "Delete"}
                         aria-label={`Delete ${c.name}`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-[16px] h-[16px]" />
                       </button>
                     </div>
                   </td>

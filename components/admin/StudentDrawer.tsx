@@ -71,7 +71,7 @@ export function StudentDrawer({ id, colleges, onClose, onChanged }: { id: string
             {s && <span className={`inline-block mt-1 px-2 py-0.5 text-xs font-bold ${s.cls}`}>{s.label}</span>}
           </div>
           <button className="admin-btn !px-2.5" onClick={onClose} aria-label="Close">
-            <X className="w-4 h-4" />
+            <X className="w-[16px] h-[16px]" />
           </button>
         </div>
 
