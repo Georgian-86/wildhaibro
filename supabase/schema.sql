@@ -35,10 +35,7 @@ create table if not exists public.submissions (
 alter table public.participants enable row level security;
 alter table public.submissions enable row level security;
 
--- The app talks to Supabase with the publishable (anon) key only, so anon needs these.
--- NOTE: anon select on participants exposes emails/phones to anyone with the key.
--- Better long-term: move these reads server-side with a secret key and drop the select policies.
-create policy "anon insert participants" on public.participants for insert to anon with check (true);
-create policy "anon select participants" on public.participants for select to anon using (true);
-create policy "anon insert submissions" on public.submissions for insert to anon with check (true);
-create policy "anon select submissions" on public.submissions for select to anon using (true);
+-- No anon policies on purpose: with RLS enabled and no policies, the publishable (anon) key
+-- cannot read or write these tables. The app accesses them server-side with SUPABASE_SECRET_KEY.
+-- If your existing project already has permissive anon policies, drop them:
+--   drop policy if exists "<policy name>" on public.participants;  (list: select * from pg_policies;)

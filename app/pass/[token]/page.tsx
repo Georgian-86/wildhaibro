@@ -2,12 +2,9 @@ import { DigitalPass } from "@/components/pass/DigitalPass";
 import { PassEmailPreview } from "@/components/pass/PassEmail";
 import Link from "next/link";
 import { HazardStripes } from "@/components/brand/HazardStripes";
-import { createClient } from "@supabase/supabase-js";
+import { getAdminClient } from "@/lib/supabase-admin";
 import { kolkataColleges } from "@/config/event";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://nnhmrnhroehdhgeetzfi.supabase.co";
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_LTQoUFZEWLe1bZOLwr1xEA_LEbr18qQ";
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 export default async function PassPage({
   params,
@@ -19,9 +16,9 @@ export default async function PassPage({
   // Fetch participant from Supabase if token exists
   let participant: any = null;
   if (token && token !== "demo-token") {
-    const { data } = await supabase
+    const { data } = await getAdminClient()
       .from("participants")
-      .select("*, colleges(*)")
+      .select("full_name, pass_code, college_id, college_other, generated_rap_name, fragrance_preference")
       .eq("pass_token", token)
       .maybeSingle();
     participant = data;
@@ -31,8 +28,8 @@ export default async function PassPage({
     ? kolkataColleges.find((c) => c.id === participant.college_id) 
     : null;
 
-  const collegeName = participant?.colleges?.college_name || matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
-  const venue = participant?.colleges?.venue || matchingCollege?.venue || "Main Auditorium Grounds";
+  const collegeName = matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
+  const venue = matchingCollege?.venue || "Main Auditorium Grounds";
   const dateStr = matchingCollege 
     ? "Fri, 15 Jan • 10:00 AM - 6:00 PM"
     : "Event Day • 10:00 AM";

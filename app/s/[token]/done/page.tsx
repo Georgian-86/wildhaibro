@@ -7,12 +7,7 @@ import { CornerBrackets } from "@/components/brand/CornerBrackets";
 import { BarcodeSticker } from "@/components/brand/BarcodeSticker";
 import { StepTrack } from "@/components/brand/StepTrack";
 import { HazardStripes } from "@/components/brand/HazardStripes";
-import { createClient } from "@supabase/supabase-js";
 import { kolkataColleges } from "@/config/event";
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://nnhmrnhroehdhgeetzfi.supabase.co";
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_LTQoUFZEWLe1bZOLwr1xEA_LEbr18qQ";
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 export default function DonePage() {
   const params = useParams();
@@ -22,14 +17,12 @@ export default function DonePage() {
 
   useEffect(() => {
     if (token && token !== "demo-token") {
-      supabase
-        .from("participants")
-        .select("*, colleges(*)")
-        .eq("pass_token", token)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (data) setParticipant(data);
-        });
+      fetch(`/api/participant/${encodeURIComponent(token)}`)
+        .then((r) => r.json())
+        .then(({ participant }) => {
+          if (participant) setParticipant(participant);
+        })
+        .catch(() => {});
     }
   }, [token]);
 
@@ -38,7 +31,7 @@ export default function DonePage() {
     : null;
 
   const rapName = participant?.generated_rap_name || "MC HYDRA";
-  const collegeName = participant?.colleges?.college_name || matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
+  const collegeName = matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
   const fragrance = participant?.fragrance_preference || "Hydra Energy";
   const coupon = participant?.coupon_code || "WILD15";
 

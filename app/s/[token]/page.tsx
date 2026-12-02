@@ -1,12 +1,9 @@
 import Link from "next/link";
 import { SubmissionForm } from "@/components/forms/SubmissionForm";
 import { StepTrack } from "@/components/brand/StepTrack";
-import { createClient } from "@supabase/supabase-js";
+import { getAdminClient } from "@/lib/supabase-admin";
 import { kolkataColleges } from "@/config/event";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://nnhmrnhroehdhgeetzfi.supabase.co";
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_LTQoUFZEWLe1bZOLwr1xEA_LEbr18qQ";
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 export default async function SubmissionRoute({
   params,
@@ -17,9 +14,9 @@ export default async function SubmissionRoute({
 
   let participant: any = null;
   if (token && token !== "demo-token") {
-    const { data } = await supabase
+    const { data } = await getAdminClient()
       .from("participants")
-      .select("*, colleges(*)")
+      .select("full_name, pass_code, college_id, college_other, generated_rap_name, fragrance_preference")
       .eq("pass_token", token)
       .maybeSingle();
     participant = data;
@@ -29,7 +26,7 @@ export default async function SubmissionRoute({
     ? kolkataColleges.find((c) => c.id === participant.college_id) 
     : null;
 
-  const collegeName = participant?.colleges?.college_name || matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
+  const collegeName = matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
   const fullName = participant?.full_name || "Aryan Sen";
   const rapName = participant?.generated_rap_name || "MC HYDRA";
 

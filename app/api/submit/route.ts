@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { getAdminClient } from "@/lib/supabase-admin";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 export async function POST(req: NextRequest) {
   try {
+    const supabase = getAdminClient();
     const body = await req.json();
     const { passToken, productPreference, tagConfirmed, screenshotCount } = body;
 
@@ -55,14 +53,14 @@ export async function POST(req: NextRequest) {
       if (insertError) {
         console.error("Submission insert error:", insertError);
         return NextResponse.json(
-          { error: insertError.message || "Failed to save submission" },
+          { error: "Failed to save submission" },
           { status: 500 }
         );
       }
 
       return NextResponse.json({
         success: true,
-        submission: inserted,
+        submission: { id: inserted.id, status: inserted.status },
       });
     }
 
@@ -73,7 +71,7 @@ export async function POST(req: NextRequest) {
       message: "Demo submission received successfully",
     });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error("Submit error:", err);
+    return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 }

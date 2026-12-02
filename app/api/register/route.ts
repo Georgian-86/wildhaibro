@@ -1,17 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { randomInt } from "crypto";
+import { getAdminClient } from "@/lib/supabase-admin";
 import { registrationSchema } from "@/components/forms/shared/schema";
 import { sendPassEmail } from "@/lib/email";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 function generateToken() {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   let token = "wld_";
-  for (let i = 0; i < 8; i++) {
-    token += chars.charAt(Math.floor(Math.random() * chars.length));
+  for (let i = 0; i < 16; i++) {
+    token += chars.charAt(randomInt(chars.length));
   }
   return token;
 }
@@ -20,13 +18,14 @@ function generatePassCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "WILD-";
   for (let i = 0; i < 4; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
+    code += chars.charAt(randomInt(chars.length));
   }
   return code;
 }
 
 export async function POST(req: NextRequest) {
   try {
+    const supabase = getAdminClient();
     const body = await req.json();
 
     // Validate request body
@@ -56,17 +55,8 @@ export async function POST(req: NextRequest) {
         success: true,
         alreadyRegistered: true,
         participant: {
-          id: existing.id,
           passToken: existing.pass_token,
           passCode: existing.pass_code,
-          fullName: existing.full_name,
-          email: existing.email,
-          phone: existing.phone,
-          collegeId: existing.college_id,
-          yearOfStudy: existing.year_of_study,
-          instagramHandle: existing.instagram_handle,
-          rapName: existing.generated_rap_name || "MC HYDRA",
-          couponCode: existing.coupon_code || "WILD15",
         },
       });
     }
@@ -101,7 +91,7 @@ export async function POST(req: NextRequest) {
     if (insertError) {
       console.error("Supabase insert error:", insertError);
       return NextResponse.json(
-        { error: insertError.message || "Failed to register" },
+        { error: "Failed to register. Please try again." },
         { status: 500 }
       );
     }
@@ -128,25 +118,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       emailSent,
-      emailId,
       participant: {
-        id: inserted.id,
         passToken: inserted.pass_token,
         passCode: inserted.pass_code,
-        fullName: inserted.full_name,
-        email: inserted.email,
-        phone: inserted.phone,
-        collegeId: inserted.college_id,
-        yearOfStudy: inserted.year_of_study,
-        instagramHandle: inserted.instagram_handle,
-        rapName: inserted.generated_rap_name,
-        couponCode: inserted.coupon_code,
       },
     });
   } catch (err: any) {
     console.error("Server API error:", err);
     return NextResponse.json(
-      { error: err.message || "Internal server error" },
+      { error: "Internal server error" },
       { status: 500 }
     );
   }
