@@ -35,7 +35,6 @@ export const registrationSchema = z.object({
     .string()
     .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
   collegeId: z.string().min(1, "Pick your college"),
-  collegeOther: z.string().optional(),
   yearOfStudy: z
     .string()
     .optional()

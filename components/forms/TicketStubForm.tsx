@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registrationSchema, checkEmailTypo, RegistrationData } from "./shared/schema";
-import { kolkataColleges, formatEventDate } from "@/config/event";
+import type { College } from "@/lib/college-format";
+import { formatCollegeDay } from "@/lib/college-format";
 import { BarcodeSticker } from "@/components/brand/BarcodeSticker";
 import { CrosshairMarker } from "@/components/brand/CrosshairMarker";
 import { Ticket, MapPin } from "lucide-react";
 
 type TicketStubProps = {
+  colleges: College[];
   isDemo?: boolean;
   showReviewHeader?: boolean;
   onSuccess?: (data: RegistrationData) => void;
@@ -20,7 +22,7 @@ type IssuedPassData = RegistrationData & {
   passCode?: string;
 };
 
-export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSuccess }: TicketStubProps) {
+export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSuccess, colleges }: TicketStubProps) {
   const [emailTypo, setEmailTypo] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
   });
 
   const selectedCollegeId = watch("collegeId");
-  const selectedCollege = kolkataColleges.find((c) => c.id === selectedCollegeId);
+  const selectedCollege = colleges.find((c) => c.id === selectedCollegeId);
 
   const handleEmailBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const typo = checkEmailTypo(e.target.value);
@@ -96,7 +98,7 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
           PASS MIL GAYA!
         </span>
         <p className="font-[family-name:var(--font-body)] text-xs text-ink/70 mt-1">
-          Yo {issuedPass.fullName}, your pass for {selectedCollege?.collegeName || "Kolkata"} is ready.
+          Yo {issuedPass.fullName}, your pass for {selectedCollege?.name || "Kolkata"} is ready.
         </p>
         <div className="my-4 p-3 bg-ink/5 border border-dashed border-ink/30 text-left text-xs space-y-1 font-[family-name:var(--font-body)]">
           <p><strong className="font-[family-name:var(--font-label)]">PASS CODE:</strong> <span className="font-mono font-bold text-wild-orange">{issuedPass.passCode || "WILD-882X"}</span></p>
@@ -224,13 +226,12 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
                 className="w-full bg-white border border-ink/40 px-3 py-2.5 text-sm font-[family-name:var(--font-body)] text-ink focus:outline-none focus:border-wild-orange cursor-pointer appearance-none rounded-xs"
               >
                 <option value="">Select your college *</option>
-                {kolkataColleges.map((c) => (
+                {colleges.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.collegeName} ({formatEventDate(c.startsAt)})
+                    {c.name} ({formatCollegeDay(c.startsAt)})
                   </option>
                 ))}
-                <option value="other">Other Campus / Guest</option>
-              </select>
+                              </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-ink">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
@@ -244,7 +245,7 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
               <div className="text-xs font-[family-name:var(--font-body)] text-ink mt-2 bg-bone border-l-4 border-wild-orange p-2.5 rounded-r-xs shadow-xs flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-wild-orange flex-shrink-0" />
-                  <span><strong>{selectedCollege.venue}</strong> • {formatEventDate(selectedCollege.startsAt)}</span>
+                  <span><strong>{selectedCollege.venue}</strong> • {formatCollegeDay(selectedCollege.startsAt)}</span>
                 </div>
                 <span className="text-[9px] font-mono text-ink/70 bg-ink/10 px-1.5 py-0.5 rounded-xs uppercase font-bold">TENTATIVE</span>
               </div>

@@ -2,17 +2,19 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { kolkataColleges, formatEventDate } from "@/config/event";
+import type { College } from "@/lib/college-format";
+import { formatCollegeDay } from "@/lib/college-format";
 import { HazardProgress } from "@/components/brand/HazardStripes";
 import { CornerBrackets } from "@/components/brand/CornerBrackets";
 import { Mic, ArrowRight } from "lucide-react";
 
 type CypherFlowProps = {
+  colleges: College[];
   isDemo?: boolean;
   onSuccess?: (data: any) => void;
 };
 
-export function CypherFlowForm({ isDemo = true, onSuccess }: CypherFlowProps) {
+export function CypherFlowForm({ isDemo = true, onSuccess, colleges }: CypherFlowProps) {
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState({
     fullName: "",
@@ -116,7 +118,7 @@ export function CypherFlowForm({ isDemo = true, onSuccess }: CypherFlowProps) {
         </p>
         <div className="p-3 bg-ink-2 border border-bone/20 font-mono text-xs text-left mb-6">
           <p className="text-wild-orange font-bold">PASS CODE: {issuedPass?.passCode || "WILD-882X"}</p>
-          <p>CAMPUS: {kolkataColleges.find((c) => c.id === formData.collegeId)?.collegeName || "Kolkata"}</p>
+          <p>CAMPUS: {colleges.find((c) => c.id === formData.collegeId)?.name || "Kolkata"}</p>
         </div>
         <a
           href={`/pass/${issuedPass?.passToken || "demo-token"}`}
@@ -262,9 +264,9 @@ export function CypherFlowForm({ isDemo = true, onSuccess }: CypherFlowProps) {
                 <option value="" disabled className="text-bone/40">
                   Select your college
                 </option>
-                {kolkataColleges.map((c) => (
+                {colleges.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.collegeName} — {formatEventDate(c.startsAt)}
+                    {c.name} — {formatCollegeDay(c.startsAt)}
                   </option>
                 ))}
               </select>

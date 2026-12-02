@@ -9,7 +9,7 @@ function b64url(bytes: Uint8Array): string {
   bytes.forEach((b) => (bin += String.fromCharCode(b)));
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-function fromB64url(s: string): Uint8Array {
+function fromB64url(s: string): Uint8Array<ArrayBuffer> {
   const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
@@ -29,7 +29,7 @@ export async function verifySession(cookie: string | undefined, secret: string, 
   const [payload, sig] = cookie.split(".");
   if (!payload || !sig) return null;
   try {
-    const ok = await crypto.subtle.verify("HMAC", await key(secret), fromB64url(sig), enc.encode(payload));
+    const ok = await crypto.subtle.verify("HMAC", await key(secret), fromB64url(sig) as Uint8Array<ArrayBuffer>, enc.encode(payload));
     if (!ok) return null;
     const data = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
     if (typeof data?.name !== "string" || typeof data?.exp !== "number" || data.exp < now) return null;

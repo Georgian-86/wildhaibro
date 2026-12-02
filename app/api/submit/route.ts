@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/supabase-admin";
 import { rateLimit } from "@/lib/rate-limit";
-import { eventConfig } from "@/config/event";
+import { loadParticipantState } from "@/lib/participant-state";
 
 export const runtime = "nodejs";
 
@@ -9,7 +9,6 @@ const BUCKET = "story-proofs";
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 2.5 * 1024 * 1024; // client compresses first; keeps request under Vercel's 4.5MB limit
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
-const PRODUCTS = new Set<string>([...eventConfig.products.map((p) => p.id), "cant-decide"]);
 
 async function ensureBucket(supabase: ReturnType<typeof getAdminClient>) {
   const { data } = await supabase.storage.getBucket(BUCKET);
@@ -28,15 +27,11 @@ export async function POST(req: NextRequest) {
   try {
     const form = await req.formData();
     const passToken = String(form.get("passToken") || "");
-    const productPreference = String(form.get("productPreference") || "");
     const tagConfirmed = form.get("tagConfirmed") === "true";
     const files = form.getAll("screenshots").filter((f): f is File => typeof f !== "string");
 
     if (!tagConfirmed) {
       return NextResponse.json({ error: "Please confirm your story tagged @wildhaibro." }, { status: 400 });
-    }
-    if (!productPreference || !PRODUCTS.has(productPreference)) {
-      return NextResponse.json({ error: "Please pick a fragrance." }, { status: 400 });
     }
     if (files.length < 1 || files.length > MAX_FILES) {
       return NextResponse.json({ error: `Upload between 1 and ${MAX_FILES} screenshots.` }, { status: 400 });
@@ -47,23 +42,24 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const supabase = getAdminClient();
-    const { data: participant } = await supabase
-      .from("participants")
-      .select("id")
-      .eq("pass_token", passToken)
-      .maybeSingle();
-    if (!participant) {
+    const state = await loadParticipantState(passToken);
+    if (!state) {
       return NextResponse.json({ error: "We couldn't find your pass. Please use the link from your email." }, { status: 404 });
     }
-
-    const { data: existing } = await supabase
-      .from("submissions")
-      .select("id")
-      .eq("participant_id", participant.id)
-      .limit(1);
-    if (existing && existing.length > 0) {
-      return NextResponse.json({ error: "You've already submitted your story. Our team is reviewing it." }, { status: 409 });
+    if (state.phase === "phase1") {
+      return NextResponse.json({ error: "Phase 2 unlocks after you're checked in at the event." }, { status: 403 });
+    }
+    if (state.phase === "closed") {
+      return NextResponse.json({ error: "Phase 2 has closed for your campus." }, { status: 403 });
+    }
+    if (state.phase !== "story") {
+      return NextResponse.json({ error: "You've already submitted your story." }, { status: 409 });
+    }
+    const participant = state.participant;
+    const supabase = getAdminClient();
+    // A rejected story can be redone: clear the old row (unique per participant).
+    if (state.submission?.status === "rejected") {
+      await supabase.from("submissions").delete().eq("id", state.submission.id);
     }
 
     await ensureBucket(supabase);
@@ -86,7 +82,7 @@ export async function POST(req: NextRequest) {
       .from("submissions")
       .insert({
         participant_id: participant.id,
-        product_preference: productPreference,
+        product_preference: "pending-pick",
         tag_confirmed: true,
         story_screenshot_urls: paths,
         status: "pending",
@@ -94,6 +90,9 @@ export async function POST(req: NextRequest) {
       .select("id, status")
       .single();
 
+    if (insertError?.code === "23505") {
+      return NextResponse.json({ error: "You've already submitted your story." }, { status: 409 });
+    }
     if (insertError) {
       console.error("Submission insert error:", insertError);
       return NextResponse.json({ error: "Failed to save submission" }, { status: 500 });

@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { kolkataColleges, formatEventDate, generateRapName, eventConfig } from "@/config/event";
+import { generateRapName, eventConfig } from "@/config/event";
+import type { College } from "@/lib/college-format";
+import { formatCollegeDay } from "@/lib/college-format";
 import { CornerBrackets } from "@/components/brand/CornerBrackets";
 import { BarcodeSticker } from "@/components/brand/BarcodeSticker";
 
 type RapNameDropProps = {
+  colleges: College[];
   isDemo?: boolean;
   onSuccess?: (data: any) => void;
 };
@@ -21,7 +24,7 @@ const topArtists = [
   "Kendrick Lamar",
 ];
 
-export function RapNameDropForm({ isDemo = true, onSuccess }: RapNameDropProps) {
+export function RapNameDropForm({ isDemo = true, onSuccess, colleges }: RapNameDropProps) {
   const [screen, setScreen] = useState<1 | 2>(1);
   const [formData, setFormData] = useState({
     fullName: "",
@@ -110,7 +113,7 @@ export function RapNameDropForm({ isDemo = true, onSuccess }: RapNameDropProps) 
               {generatedName}
             </h3>
             <p className="font-[family-name:var(--font-body)] text-xs text-bone/60 mb-4">
-              Real Name: {formData.fullName} • College: {kolkataColleges.find((c) => c.id === formData.collegeId)?.collegeName || "Kolkata"}
+              Real Name: {formData.fullName} • College: {colleges.find((c) => c.id === formData.collegeId)?.name || "Kolkata"}
             </p>
 
             <div className="bg-ink-2 p-3 border border-bone/10 text-left text-xs space-y-1 mb-4 font-[family-name:var(--font-body)]">
@@ -221,9 +224,9 @@ export function RapNameDropForm({ isDemo = true, onSuccess }: RapNameDropProps) 
               <option value="" disabled className="text-bone/40">
                 Select your college
               </option>
-              {kolkataColleges.map((c) => (
+              {colleges.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.collegeName} ({formatEventDate(c.startsAt)})
+                  {c.name} ({formatCollegeDay(c.startsAt)})
                 </option>
               ))}
             </select>

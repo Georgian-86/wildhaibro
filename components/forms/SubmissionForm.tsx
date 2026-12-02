@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { eventConfig } from "@/config/event";
+import { useRouter } from "next/navigation";
 import { CornerBrackets } from "@/components/brand/CornerBrackets";
 import { HazardStripes } from "@/components/brand/HazardStripes";
 import { Camera, Check } from "lucide-react";
@@ -23,10 +23,10 @@ export function SubmissionForm({
   token = "demo-token",
   onSuccess,
 }: SubmissionFormProps) {
+  const router = useRouter();
   const [images, setImages] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [tagConfirmed, setTagConfirmed] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -80,17 +80,12 @@ export function SubmissionForm({
       setError("Please confirm your story tagged @wildhaibro.");
       return;
     }
-    if (!selectedProduct) {
-      setError("Please pick your preferred Wild Stone fragrance.");
-      return;
-    }
 
     setIsSubmitting(true);
     setProgress(30);
     try {
       const body = new FormData();
       body.append("passToken", token);
-      body.append("productPreference", selectedProduct);
       body.append("tagConfirmed", "true");
       files.forEach((f) => body.append("screenshots", f));
       const res = await fetch("/api/submit", { method: "POST", body });
@@ -100,11 +95,14 @@ export function SubmissionForm({
         throw new Error(data.error || "Submission failed");
       }
       setProgress(100);
-      setTimeout(() => {
+      if (onSuccess) onSuccess();
+      if (isDemo) {
         setIsSubmitting(false);
         setIsSubmitted(true);
-        if (onSuccess) onSuccess();
-      }, 300);
+      } else {
+        // Server re-renders the Phase 2 page at the "pick your variant" step.
+        router.refresh();
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Submission failed.";
       setError(msg);
@@ -128,15 +126,8 @@ export function SubmissionForm({
             </h2>
             <p className="font-[family-name:var(--font-body)] text-xs sm:text-sm text-bone/70 mb-6 leading-relaxed">
               Yo {rapName || participantName}, your {images.length} story screenshot(s) are logged.
-              Our team is verifying the @wildhaibro tag. If selected, your {selectedProduct.toUpperCase()} bottle will be reserved!
+              Next up: pick the Wild Stone variant you liked best to unlock your free sample.
             </p>
-
-            <a
-              href={`/s/${token}/done`}
-              className="inline-block bg-wild-orange text-ink font-[family-name:var(--font-label)] font-bold px-8 py-3.5 uppercase text-xs tracking-wider clip-chamfer-sm hover:brightness-110"
-            >
-              View Certified Stamp &amp; Share ↗
-            </a>
           </div>
         </CornerBrackets>
       </div>
@@ -148,13 +139,13 @@ export function SubmissionForm({
       {/* Greeting */}
       <div className="mb-8 pb-4 border-b border-bone/15">
         <span className="font-[family-name:var(--font-label)] text-xs text-wild-orange uppercase tracking-[0.25em] font-bold block mb-1">
-          POST-EVENT SUBMISSION • /s/[TOKEN]
+          PHASE 2 • STEP 1 OF 2
         </span>
         <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-4xl text-bone leading-tight">
           YO {rapName ? rapName.toUpperCase() : participantName.toUpperCase()}, DROP YOUR PROOF.
         </h2>
         <p className="font-[family-name:var(--font-body)] text-xs sm:text-sm text-bone/60 mt-1">
-          Verified participant at <strong className="text-bone">{collegeName}</strong>. No retyping needed.
+          Checked in at <strong className="text-bone">{collegeName}</strong>. Post a story tagging @wildhaibro and upload the screenshot.
         </p>
       </div>
 
@@ -220,48 +211,6 @@ export function SubmissionForm({
           </label>
         </div>
 
-        {/* 5 Bottles Picker */}
-        <div>
-          <label className="block font-[family-name:var(--font-label)] text-xs text-bone uppercase tracking-wider font-bold mb-2">
-            2. Which Wild Stone product would you prefer? *
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            {eventConfig.products.map((p) => {
-              const isSelected = selectedProduct === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setSelectedProduct(p.id)}
-                  className={`p-3 text-center border transition-all rounded-xs relative group last:col-span-2 sm:last:col-span-1 ${
-                    isSelected
-                      ? "border-wild-orange bg-wild-orange/15 shadow-[0_0_20px_rgba(240,65,12,0.4)]"
-                      : "border-bone/15 bg-ink hover:border-bone/40"
-                  }`}
-                >
-                  {/* Glowing background */}
-                  {isSelected && (
-                    <div
-                      className="absolute inset-0 opacity-25 rounded-xs blur-md pointer-events-none"
-                      style={{ backgroundColor: p.color }}
-                    />
-                  )}
-                  <div
-                    className="w-5 h-14 mx-auto mb-2 rounded-t-sm border border-white/20 transition-transform group-hover:scale-105"
-                    style={{ backgroundColor: p.color }}
-                  />
-                  <span className="block font-[family-name:var(--font-label)] text-xs text-bone uppercase font-bold leading-tight">
-                    {p.name}
-                  </span>
-                  <span className="block text-[10px] font-[family-name:var(--font-body)] text-bone/50 mt-0.5">
-                    EDP 100ML
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {error && (
           <p className="text-logo-red text-xs font-[family-name:var(--font-label)] font-bold animate-[shake_0.3s_ease-in-out]">
             {error}
@@ -283,7 +232,7 @@ export function SubmissionForm({
           disabled={isSubmitting}
           className="w-full bg-wild-orange text-ink font-[family-name:var(--font-display)] text-lg py-4 uppercase tracking-wider clip-chamfer-sm hover:brightness-110 active:translate-x-0.5 transition-all shadow-[4px_4px_0px_#000] min-h-[50px]"
         >
-          {isSubmitting ? "DROPPING IT..." : "DROP IT ➔"}
+          {isSubmitting ? "DROPPING IT..." : "SUBMIT STORY ➔"}
         </button>
       </form>
     </div>
