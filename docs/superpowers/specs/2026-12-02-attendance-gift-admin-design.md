@@ -1,6 +1,6 @@
 # Attendance-gated Phase 2, free-sample claims, and admin panel — design
 
-Date: 2026-12-02 · Status: awaiting approval
+Date: 2026-12-02 · Status: approved
 
 ## Intent
 
@@ -67,7 +67,8 @@ distinct claim ID).
 ### Data model (new migration `supabase/migrations/002_phases_admin.sql`)
 
 - **`colleges`** (new): `id text pk` (slug, e.g. `jad-univ`), `name`, `city`, `venue`,
-  `starts_at timestamptz`, `ends_at timestamptz`, `is_active bool default true`,
+  `starts_at timestamptz`, `ends_at timestamptz`, `phase2_grace_minutes int default 60`,
+  `is_active bool default true`,
   `sort_order int`, `created_at`, `updated_at`. Seeded with the 10 colleges currently in
   `config/event.ts`.
 - **`participants`** (alter): add `checked_in_at timestamptz null`, `checked_in_by text null`.
@@ -102,6 +103,12 @@ distinct claim ID).
   "Fri, 15 Jan"), formatted in Asia/Kolkata.
 
 ### Student-facing phases
+
+**Phase 2 window (decided by user):** Phase 2 (story upload and variant pick / claim issuance)
+closes at the college's `ends_at + phase2_grace_minutes` (admin-editable per college). After
+that, `/s/[token]` shows "Phase 2 closed" (unless the student already holds a claim, which
+stays visible), and `/api/submit` and `/api/claim` return 403. Redemption of an
+already-issued claim is not time-limited — staff at the counter decide.
 
 - **Pass page `/pass/[token]`**: shows a phase tracker. Before check-in: "Phase 1 — show this
   QR at the gate on {date}". After check-in: "Phase 1 complete ✓" and a prominent
@@ -158,7 +165,7 @@ rate-limited. Logout clears the cookie.
    check-in / undo, view story screenshots (signed URLs), approve/reject story, void claim,
    resend pass email. **Export CSV** of the current filter.
 4. **Colleges `/admin/colleges`** — list + add/edit form: name, city, venue, date, start/end
-   time (IST), active toggle, sort order. Editing a date immediately changes every pass for
+   time (IST), Phase 2 grace period (minutes), active toggle, sort order. Editing a date immediately changes every pass for
    that college. Deleting is blocked if participants exist (deactivate instead).
 5. **Activity `/admin/activity`** — the `admin_events` log, filterable by action/staff.
 
