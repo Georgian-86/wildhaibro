@@ -73,3 +73,25 @@ create index if not exists admin_events_created_idx on public.admin_events (crea
 alter table public.colleges enable row level security;
 alter table public.gift_claims enable row level security;
 alter table public.admin_events enable row level security;
+
+-- 7. Dashboard stats views. security_invoker => RLS applies to the caller, so the
+--    publishable key sees nothing; the server (secret key) sees everything.
+create or replace view public.admin_college_stats with (security_invoker = true) as
+select p.college_id,
+       count(*)              as registered,
+       count(p.checked_in_at) as checked_in,
+       count(s.id)           as stories,
+       count(g.id) filter (where g.voided_at is null)                           as claims,
+       count(g.id) filter (where g.redeemed_at is not null and g.voided_at is null) as redeemed
+from public.participants p
+left join public.submissions s on s.participant_id = p.id
+left join public.gift_claims g on g.participant_id = p.id
+group by p.college_id;
+
+create or replace view public.admin_variant_stats with (security_invoker = true) as
+select variant,
+       count(*)            as claims,
+       count(redeemed_at)  as redeemed
+from public.gift_claims
+where voided_at is null
+group by variant;
