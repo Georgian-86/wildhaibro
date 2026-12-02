@@ -43,7 +43,14 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 -- 3. Submissions: one per participant --------------------------------------
-create unique index if not exists submissions_participant_uidx on public.submissions (participant_id);
+-- Skipped (with a notice) if old data already has duplicates; the app still enforces it.
+do $$ begin
+  if exists (select 1 from public.submissions group by participant_id having count(*) > 1) then
+    raise notice 'submissions has duplicate participant_id rows; unique index skipped. Resolve duplicates and re-run.';
+  else
+    create unique index if not exists submissions_participant_uidx on public.submissions (participant_id);
+  end if;
+end $$;
 
 -- 4. Gift claims -------------------------------------------------------------
 create table if not exists public.gift_claims (
