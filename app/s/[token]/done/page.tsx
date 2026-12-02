@@ -11,19 +11,21 @@ import { kolkataColleges } from "@/config/event";
 
 export default function DonePage() {
   const params = useParams();
-  const token = (params?.token as string) || "demo-token";
+  const token = (params?.token as string) || "";
 
   const [participant, setParticipant] = useState<any>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (token && token !== "demo-token") {
-      fetch(`/api/participant/${encodeURIComponent(token)}`)
-        .then((r) => r.json())
-        .then(({ participant }) => {
-          if (participant) setParticipant(participant);
-        })
-        .catch(() => {});
-    }
+    if (!token) return;
+    fetch(`/api/participant/${encodeURIComponent(token)}`)
+      .then((r) => r.json())
+      .then(({ participant }) => {
+        if (participant) setParticipant(participant);
+        else window.location.replace("/");
+      })
+      .catch(() => window.location.replace("/"))
+      .finally(() => setLoaded(true));
   }, [token]);
 
   const matchingCollege = participant?.college_id
@@ -34,6 +36,10 @@ export default function DonePage() {
   const collegeName = matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
   const fragrance = participant?.fragrance_preference || "Hydra Energy";
   const coupon = participant?.coupon_code || "WILD15";
+
+  if (!loaded || !participant) {
+    return <div className="min-h-screen bg-ink" aria-busy="true" />;
+  }
 
   return (
     <div className="min-h-screen bg-ink text-bone py-10 px-4">

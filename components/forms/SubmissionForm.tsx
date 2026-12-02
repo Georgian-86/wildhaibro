@@ -24,6 +24,7 @@ export function SubmissionForm({
   onSuccess,
 }: SubmissionFormProps) {
   const [images, setImages] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
   const [tagConfirmed, setTagConfirmed] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,20 +32,42 @@ export function SubmissionForm({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    const files = Array.from(e.target.files);
-    if (images.length + files.length > 5) {
+  // Downscale + re-encode as JPEG so uploads stay small (phone screenshots can be 5MB+).
+  const compress = async (file: File): Promise<File> => {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob: Blob | null = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.82));
+    if (!blob) throw new Error("compress failed");
+    return new File([blob], `story-${Date.now()}.jpg`, { type: "image/jpeg" });
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const picked = Array.from(input.files || []);
+    input.value = "";
+    if (picked.length === 0) return;
+    if (files.length + picked.length > 5) {
       setError("Maximum 5 screenshots allowed.");
       return;
     }
     setError(null);
-    const newPreviews = files.map((file) => URL.createObjectURL(file));
-    setImages((prev) => [...prev, ...newPreviews]);
+    try {
+      const compressed = await Promise.all(picked.map(compress));
+      setFiles((prev) => [...prev, ...compressed]);
+      setImages((prev) => [...prev, ...compressed.map((f) => URL.createObjectURL(f))]);
+    } catch {
+      setError("Couldn't read that image. Please upload a JPG, PNG or WebP screenshot.");
+    }
   };
 
   const removeImage = (index: number) => {
+    URL.revokeObjectURL(images[index]);
     setImages((prev) => prev.filter((_, i) => i !== index));
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -65,16 +88,12 @@ export function SubmissionForm({
     setIsSubmitting(true);
     setProgress(30);
     try {
-      const res = await fetch("/api/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          passToken: token,
-          productPreference: selectedProduct,
-          tagConfirmed: true,
-          screenshotCount: images.length,
-        }),
-      });
+      const body = new FormData();
+      body.append("passToken", token);
+      body.append("productPreference", selectedProduct);
+      body.append("tagConfirmed", "true");
+      files.forEach((f) => body.append("screenshots", f));
+      const res = await fetch("/api/submit", { method: "POST", body });
       setProgress(80);
       const data = await res.json();
       if (!res.ok) {
@@ -214,7 +233,7 @@ export function SubmissionForm({
                   key={p.id}
                   type="button"
                   onClick={() => setSelectedProduct(p.id)}
-                  className={`p-3 text-center border transition-all rounded-xs relative group ${
+                  className={`p-3 text-center border transition-all rounded-xs relative group last:col-span-2 sm:last:col-span-1 ${
                     isSelected
                       ? "border-wild-orange bg-wild-orange/15 shadow-[0_0_20px_rgba(240,65,12,0.4)]"
                       : "border-bone/15 bg-ink hover:border-bone/40"
@@ -231,7 +250,7 @@ export function SubmissionForm({
                     className="w-5 h-14 mx-auto mb-2 rounded-t-sm border border-white/20 transition-transform group-hover:scale-105"
                     style={{ backgroundColor: p.color }}
                   />
-                  <span className="block font-[family-name:var(--font-label)] text-xs text-bone uppercase font-bold truncate">
+                  <span className="block font-[family-name:var(--font-label)] text-xs text-bone uppercase font-bold leading-tight">
                     {p.name}
                   </span>
                   <span className="block text-[10px] font-[family-name:var(--font-body)] text-bone/50 mt-0.5">

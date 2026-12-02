@@ -77,7 +77,7 @@ export function Hero() {
   };
 
   return (
-    <section className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden bg-ink px-4 py-10 md:py-14">
+    <section className="relative min-h-[100svh] md:min-h-[90vh] flex flex-col items-center justify-center overflow-hidden bg-ink px-4 pt-5 pb-8 md:py-14">
       {/* Authentic campaign crowd backdrop */}
       <div className="absolute inset-0 z-0 opacity-15 overflow-hidden pointer-events-none">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -105,7 +105,7 @@ export function Hero() {
         transition={{ duration: 0.6 }}
       >
         {/* Brand Lockup Badge with Official Wild Stone & Vigor Launchpad Logos */}
-        <div className="mb-6 inline-flex items-center gap-3 bg-ink-2 border border-bone/25 px-5 py-2.5 rounded-full text-xs font-[family-name:var(--font-label)] uppercase tracking-wider text-bone/90 shadow-md">
+        <div className="mb-3 md:mb-6 inline-flex items-center gap-3 bg-ink-2 border border-bone/25 px-4 py-2 md:px-5 md:py-2.5 rounded-full text-xs font-[family-name:var(--font-label)] uppercase tracking-wider text-bone/90 shadow-md">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/wild-stone-logo.avif"
@@ -123,7 +123,7 @@ export function Hero() {
 
         {/* Official Wild Hai Bro Dripping Hand Sign Logo */}
         <motion.div
-          className="mb-4 flex justify-center"
+          className="mb-3 md:mb-4 flex justify-center"
           initial={reduced ? {} : { scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.15, duration: 0.4 }}
@@ -133,21 +133,21 @@ export function Hero() {
             <img
               src="/wild-hai-bro-logo.jpg"
               alt="Wild Hai Bro Official Logo"
-              className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 object-contain rounded-xl hover:scale-105 transition-transform duration-300"
+              className="w-16 h-16 sm:w-32 sm:h-32 md:w-44 md:h-44 object-contain rounded-xl hover:scale-105 transition-transform duration-300"
             />
           </div>
         </motion.div>
 
         {/* Display Headline */}
-        <CornerBrackets bracketSize={32} padding={16} color="#F0410C" className="mb-6">
-          <h1 className="font-[family-name:var(--font-display)] text-5xl sm:text-6xl md:text-8xl text-bone leading-none tracking-tight">
+        <CornerBrackets bracketSize={32} padding={16} color="#F0410C" className="mb-4 md:mb-6">
+          <h1 className="font-[family-name:var(--font-display)] text-[2.4rem] sm:text-6xl md:text-8xl text-bone leading-none tracking-tight">
             <ScrambleText text="WILD HAI BRO" />
           </h1>
         </CornerBrackets>
 
         {/* Tagline */}
         <motion.p
-          className="font-[family-name:var(--font-body)] text-base sm:text-lg md:text-xl text-bone/85 mb-8 max-w-xl mx-auto leading-relaxed"
+          className="font-[family-name:var(--font-body)] text-base sm:text-lg md:text-xl text-bone/85 mb-4 md:mb-8 max-w-xl mx-auto leading-relaxed text-balance"
           initial={reduced ? {} : { y: 10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.4, duration: 0.4 }}
@@ -160,12 +160,12 @@ export function Hero() {
 
         {/* Live Countdown */}
         <motion.div
-          className="mb-10 w-full max-w-md bg-ink-2/80 border border-bone/15 p-4 rounded-sm"
+          className="mb-4 md:mb-10 w-full max-w-md bg-ink-2/80 border border-bone/15 p-2.5 md:p-4 rounded-sm"
           initial={reduced ? {} : { y: 10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.55, duration: 0.4 }}
         >
-          <p className="font-[family-name:var(--font-label)] text-[11px] text-bone/50 uppercase tracking-[0.25em] mb-3 text-center">
+          <p className="font-[family-name:var(--font-label)] text-[10px] md:text-[11px] text-bone/50 uppercase tracking-[0.15em] md:tracking-[0.25em] mb-2 md:mb-3 text-center">
             Kolkata Campus Tour Drops In
           </p>
           <div className="grid grid-cols-4 gap-2">
@@ -175,8 +175,8 @@ export function Hero() {
               { val: countdown.mins, label: "MINS" },
               { val: countdown.secs, label: "SECS" },
             ].map(({ val, label }) => (
-              <div key={label} className="bg-ink border border-bone/10 py-2 rounded-sm text-center">
-                <span className="font-[family-name:var(--font-label)] text-2xl sm:text-3xl text-wild-orange font-bold tabular-nums block">
+              <div key={label} className="bg-ink border border-bone/10 py-1.5 md:py-2 rounded-sm text-center">
+                <span className="font-[family-name:var(--font-label)] text-xl sm:text-3xl text-wild-orange font-bold tabular-nums block">
                   {String(val).padStart(2, "0")}
                 </span>
                 <span className="font-[family-name:var(--font-label)] text-[9px] text-bone/50 tracking-[0.15em] uppercase">
@@ -195,6 +195,7 @@ export function Hero() {
           transition={{ delay: 0.7, duration: 0.4 }}
         >
           <button
+            id="hero-cta"
             onClick={scrollToForm}
             className="bg-wild-orange text-ink font-[family-name:var(--font-label)] font-bold text-base md:text-lg px-8 py-3.5 clip-chamfer-sm hover:brightness-110 active:translate-x-[2px] active:translate-y-[2px] transition-all min-h-[44px] shadow-[3px_3px_0px_#000]"
           >
@@ -211,7 +212,7 @@ export function Hero() {
 
       {/* Fragrance bottles bottom teaser bar */}
       <motion.div
-        className="w-full max-w-xl mx-auto mt-8 flex flex-col items-center pt-3 border-t border-bone/10 relative z-10"
+        className="w-full max-w-xl mx-auto mt-6 md:mt-8 flex flex-col items-center pt-3 border-t border-bone/10 relative z-10"
         initial={reduced ? {} : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.9, duration: 0.5 }}
@@ -223,7 +224,7 @@ export function Hero() {
         <img
           src="/campaign/all_bottles.jpg"
           alt="Wild Stone Fragrances: Hydra Energy, King, Icon, Edge, Night Rider"
-          className="h-14 sm:h-18 w-auto object-contain opacity-80 hover:opacity-100 transition-opacity"
+          className="h-20 sm:h-24 w-auto object-contain opacity-90 hover:opacity-100 transition-opacity"
         />
       </motion.div>
     </section>

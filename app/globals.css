@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Goldman:wght@400;700&family=Lexend:wght@400;500;600;700&family=Tourney:ital,wght@0,300;0,600;1,300&family=Zen+Dots&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -18,10 +17,10 @@
   --color-frag-nightrider: #b8860b;
 
   /* Fonts - loaded via Google Fonts link */
-  --font-display: "Zen Dots", "Impact", sans-serif;
-  --font-label: "Goldman", "Arial Black", sans-serif;
-  --font-body: "Lexend", "Segoe UI", sans-serif;
-  --font-accent: "Tourney", "Impact", sans-serif;
+  --font-display: var(--f-zen), "Impact", sans-serif;
+  --font-label: var(--f-goldman), "Arial Black", sans-serif;
+  --font-body: var(--f-lexend), "Segoe UI", sans-serif;
+  --font-accent: var(--f-tourney), "Impact", sans-serif;
 
   /* Spacing - 8px grid */
   --spacing-1: 8px;

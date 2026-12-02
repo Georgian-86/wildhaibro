@@ -1,7 +1,20 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Goldman, Lexend, Tourney, Zen_Dots } from "next/font/google";
 import "./globals.css";
 
+const zen = Zen_Dots({ weight: "400", subsets: ["latin"], variable: "--f-zen", display: "swap" });
+const goldman = Goldman({ weight: ["400", "700"], subsets: ["latin"], variable: "--f-goldman", display: "swap" });
+const lexend = Lexend({ subsets: ["latin"], variable: "--f-lexend", display: "swap" });
+const tourney = Tourney({ subsets: ["latin"], variable: "--f-tourney", display: "swap" });
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://wildhaibro.vigorspace.co"),
   title: "WILD HAI BRO | Kolkata Campus Tour",
   description:
@@ -35,7 +48,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${zen.variable} ${goldman.variable} ${lexend.variable} ${tourney.variable}`}>
       <body className="min-h-screen bg-ink text-bone font-[family-name:var(--font-body)] antialiased selection:bg-wild-orange selection:text-ink">
         {children}
       </body>

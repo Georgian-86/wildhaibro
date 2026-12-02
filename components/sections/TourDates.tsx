@@ -22,11 +22,8 @@ export function TourDates() {
         {/* Section Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-2">
-            <span className="font-[family-name:var(--font-label)] text-xs text-ink uppercase tracking-[0.3em] font-black px-2 py-0.5 bg-ink text-bone">
+            <span className="font-[family-name:var(--font-label)] text-xs uppercase tracking-[0.3em] font-black px-3 py-1 bg-ink text-bone">
               10 COLLEGES • 1 CITY
-            </span>
-            <span className="text-[10px] font-[family-name:var(--font-label)] font-bold uppercase tracking-wider bg-ink/15 text-ink px-2 py-0.5 border border-ink/30">
-              TENTATIVE SCHEDULE • PLACEHOLDER
             </span>
           </div>
 
@@ -39,7 +36,7 @@ export function TourDates() {
             KOLKATA TOUR DATES
           </motion.h2>
 
-          <p className="font-[family-name:var(--font-label)] text-ink/80 text-xs sm:text-sm md:text-base mt-2 max-w-lg mx-auto font-medium">
+          <p className="font-[family-name:var(--font-label)] text-ink text-xs sm:text-sm md:text-base mt-3 max-w-lg mx-auto font-semibold">
             Tap your college to lock in your date and jump straight to the pass form.
           </p>
         </div>
@@ -65,7 +62,7 @@ export function TourDates() {
                 aria-label={`Select ${event.collegeName}`}
               >
                 {/* Left: Stacked Date */}
-                <div className="flex items-center gap-2.5 flex-shrink-0 w-24 sm:w-28 border-r border-bone/15 pr-2.5">
+                <div className="flex items-center gap-2.5 flex-shrink-0 w-20 sm:w-28 border-r border-bone/15 pr-2.5">
                   <span className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl text-wild-orange leading-none font-black">
                     {dayNum < 10 ? `0${dayNum}` : dayNum}
                   </span>
@@ -81,10 +78,10 @@ export function TourDates() {
 
                 {/* Middle: College & Venue */}
                 <div className="flex-1 min-w-0 px-3">
-                  <h3 className="font-[family-name:var(--font-label)] text-sm sm:text-base text-bone font-bold group-hover:text-wild-orange transition-colors truncate">
+                  <h3 className="font-[family-name:var(--font-label)] text-sm sm:text-base text-bone font-bold group-hover:text-wild-orange transition-colors leading-snug">
                     {event.collegeName}
                   </h3>
-                  <p className="font-[family-name:var(--font-body)] text-xs text-bone/60 truncate mt-0.5">
+                  <p className="font-[family-name:var(--font-body)] text-xs text-bone/70 mt-1 leading-snug">
                     {event.venue} • <span className="text-wild-orange/80">10 AM - 6 PM</span>
                   </p>
                 </div>
@@ -112,8 +109,8 @@ export function TourDates() {
 
         {/* Footnote */}
         <div className="mt-6 text-center">
-          <p className="font-[family-name:var(--font-label)] text-xs text-ink/70 uppercase tracking-wider font-semibold">
-            Dates and venues tentative pending campus authority approvals • Check back for daily updates
+          <p className="font-[family-name:var(--font-label)] text-xs text-ink/80 uppercase tracking-wider font-semibold">
+            Dates and venues are subject to campus approvals. Check back for updates.
           </p>
         </div>
       </div>

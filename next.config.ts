@@ -4,6 +4,16 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  async redirects() {
+    // Internal design-review pages and demo routes must not be public.
+    return [
+      { source: "/options", destination: "/", permanent: false },
+      { source: "/styleguide", destination: "/", permanent: false },
+      { source: "/pass/demo-token", destination: "/", permanent: false },
+      { source: "/s/demo-token", destination: "/", permanent: false },
+      { source: "/s/demo-token/done", destination: "/", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

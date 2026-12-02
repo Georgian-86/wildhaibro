@@ -87,8 +87,8 @@ export function Prizes() {
             <span className="font-[family-name:var(--font-label)] text-xs text-wild-orange uppercase tracking-[0.2em] font-bold">
               STORY ASSET PREVIEW • 9:16 INSTAGRAM STORY FORMAT
             </span>
-            <span className="text-[10px] font-[family-name:var(--font-label)] bg-bone/10 text-bone/60 px-2 py-0.5 rounded-xs">
-              SAMPLE
+            <span className="text-[10px] font-[family-name:var(--font-label)] bg-bone/10 text-bone/70 px-2 py-0.5 rounded-xs">
+              PREVIEW
             </span>
           </div>
         </div>
@@ -153,21 +153,6 @@ export function Prizes() {
                       MC Stan / Seedhe Maut
                     </span>
                   </div>
-                </div>
-
-                {/* Promotional Coupon Box with Placeholder Chip */}
-                <div className="bg-wild-orange/15 border-2 border-dashed border-wild-orange p-2.5 text-center my-3">
-                  <div className="flex items-center justify-center gap-1.5 mb-0.5">
-                    <span className="text-[10px] font-[family-name:var(--font-label)] font-bold text-ink uppercase">
-                      SPECIAL FEST COUPON
-                    </span>
-                    <span className="text-[9px] font-[family-name:var(--font-label)] bg-ink text-bone px-1.5 py-0.2 rounded-xs font-bold">
-                      PLACEHOLDER
-                    </span>
-                  </div>
-                  <span className="font-[family-name:var(--font-label)] text-lg font-black text-ink tracking-widest block">
-                    QEPRTX
-                  </span>
                 </div>
               </div>
 

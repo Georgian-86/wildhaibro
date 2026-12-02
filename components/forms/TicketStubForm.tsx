@@ -128,7 +128,7 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
                 <span className="font-[family-name:var(--font-label)] text-[10px] bg-ink text-bone px-2 py-0.5 uppercase tracking-widest font-bold">
                   OPTION A • ENTRY SLIP
                 </span>
-                <h3 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl text-ink mt-1">
+                <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-3xl text-ink mt-1 break-words">
                   CAMPUS PASS REGISTRATION
                 </h3>
                 <p className="font-[family-name:var(--font-body)] text-xs text-ink/60">
@@ -137,7 +137,7 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
               </>
             ) : (
               <>
-                <h3 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl text-ink">
+                <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-3xl text-ink break-words">
                   CAMPUS PASS REGISTRATION
                 </h3>
                 <p className="font-[family-name:var(--font-body)] text-xs text-ink/60 mt-0.5">
@@ -175,7 +175,7 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
               {...register("email")}
               onBlur={handleEmailBlur}
               type="email"
-              placeholder="e.g. aryan@gmail.com"
+              placeholder="you@email.com"
               className="w-full bg-white border border-ink/30 px-3 py-2.5 text-sm font-[family-name:var(--font-body)] text-ink placeholder:text-ink/40 focus:outline-none focus:border-wild-orange"
             />
             {emailTypo && (
@@ -201,7 +201,7 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
                 {...register("phone")}
                 type="tel"
                 maxLength={10}
-                placeholder="10-digit number"
+                placeholder="98765 43210"
                 className="w-full bg-white border border-ink/30 px-3 py-2.5 text-sm font-[family-name:var(--font-body)] text-ink placeholder:text-ink/40 focus:outline-none focus:border-wild-orange"
               />
             </div>

@@ -24,7 +24,7 @@ export function Manifesto() {
             transition={{ duration: 0.5 }}
           >
             <span className="font-[family-name:var(--font-label)] text-xs text-wild-orange uppercase tracking-[0.3em] font-bold block">
-              THE MANIFESTO • DECK SLIDE 2
+              THE MANIFESTO
             </span>
             <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl md:text-5xl text-bone leading-tight">
               {manifesto.title}

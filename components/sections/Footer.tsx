@@ -1,9 +1,12 @@
+import Link from "next/link";
+
 export function Footer() {
   return (
     <footer className="bg-ink text-bone pt-10 pb-20 md:pb-12 px-4 border-t-2 border-bone/20">
       <div className="max-w-5xl mx-auto text-center space-y-5">
         {/* Brand logos row with authentic assets */}
-        <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-6 pb-4 border-b border-bone/10">
+        <div className="flex flex-col items-center gap-4 pb-5 border-b border-bone/10">
+        <div className="flex items-center justify-center gap-4 sm:gap-6">
           {/* Wild Hai Bro graphic logo without redundant text */}
           <div className="flex items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -38,7 +41,7 @@ export function Footer() {
             />
           </div>
 
-          <div className="h-4 w-px bg-bone/20 hidden sm:block mx-1" />
+        </div>
 
           {/* Clean Lexend social handles */}
           <div className="flex items-center gap-3 text-xs font-[family-name:var(--font-label)] font-bold">
@@ -63,12 +66,10 @@ export function Footer() {
         </div>
 
         {/* Clean links with tight separators */}
-        <div className="flex flex-wrap justify-center gap-2 sm:gap-4 text-xs font-[family-name:var(--font-label)] text-bone/60">
-          <button className="hover:text-bone transition-colors">Terms &amp; Conditions</button>
-          <span className="text-bone/30">•</span>
-          <button className="hover:text-bone transition-colors">Privacy Notice</button>
-          <span className="text-bone/30">•</span>
-          <a href="mailto:info@vigorspace.co" className="hover:text-bone transition-colors">Contact Support</a>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-[family-name:var(--font-label)] text-bone/60">
+          <Link href="/terms" className="hover:text-bone transition-colors py-2">Terms &amp; Conditions</Link>
+          <Link href="/privacy" className="hover:text-bone transition-colors py-2">Privacy Notice</Link>
+          <a href="mailto:info@vigorspace.co" className="hover:text-bone transition-colors py-2">Contact Support</a>
         </div>
 
         {/* Responsible Notice without unverified legal claims */}

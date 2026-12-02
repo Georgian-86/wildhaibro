@@ -53,7 +53,7 @@ export function WallOfWild() {
               CYPHER ARCHIVE • 6 CITIES
             </span>
             <span className="text-[10px] font-[family-name:var(--font-label)] font-bold uppercase tracking-wider bg-wild-orange/15 text-wild-orange px-2 py-0.5 border border-wild-orange/30">
-              SAMPLE ARCHIVE • PAST CYPHER TOURS
+              FROM PAST TOURS
             </span>
           </div>
 

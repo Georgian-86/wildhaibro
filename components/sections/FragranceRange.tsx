@@ -27,20 +27,20 @@ export function FragranceRange() {
         </div>
 
         {/* 5-Bottle Grid with Real Product Photos */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-5">
           {copy.fragrances.map((frag, i) => (
             <motion.div
               key={frag.id}
-              className="group relative"
+              className="group relative last:col-span-2 sm:last:col-span-1"
               initial={reduced ? {} : { y: 20, opacity: 0 }}
               whileInView={{ y: 0, opacity: 1 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.06, duration: 0.3 }}
             >
-              <div className="bg-ink border-2 border-bone/15 p-5 text-center h-full flex flex-col justify-between group-hover:border-wild-orange transition-all clip-chamfer-sm shadow-[3px_3px_0px_rgba(0,0,0,0.6)]">
+              <div className="bg-ink border-2 border-bone/15 p-3 sm:p-5 text-center h-full flex flex-col justify-between group-hover:border-wild-orange transition-all clip-chamfer-sm shadow-[3px_3px_0px_rgba(0,0,0,0.6)]">
                 <div>
                   {/* Real Cropped Bottle Photo from Deck */}
-                  <div className="relative w-full h-44 mb-4 flex items-center justify-center bg-black/60 rounded-xs overflow-hidden border border-bone/10 group-hover:border-wild-orange/40 transition-colors p-2">
+                  <div className="relative w-full h-32 sm:h-44 mb-3 sm:mb-4 flex items-center justify-center bg-black/60 rounded-xs overflow-hidden border border-bone/10 group-hover:border-wild-orange/40 transition-colors p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={frag.image}
@@ -62,7 +62,7 @@ export function FragranceRange() {
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-bone/10 flex justify-between items-center text-[10px] font-[family-name:var(--font-label)] text-bone/40">
+                <div className="mt-3 sm:mt-4 pt-3 border-t border-bone/10 flex flex-col sm:flex-row gap-1 justify-between items-center text-[10px] font-[family-name:var(--font-label)] text-bone/40">
                   <span>WILD STONE EDP</span>
                   <span className="text-wild-orange font-bold uppercase">WIN THIS SCENT</span>
                 </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "crypto";
 import { getAdminClient } from "@/lib/supabase-admin";
+import { rateLimit } from "@/lib/rate-limit";
 import { registrationSchema } from "@/components/forms/shared/schema";
 import { sendPassEmail } from "@/lib/email";
 
@@ -24,6 +25,9 @@ function generatePassCode() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!rateLimit(req, "register", 8)) {
+    return NextResponse.json({ error: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
+  }
   try {
     const supabase = getAdminClient();
     const body = await req.json();

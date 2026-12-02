@@ -3,7 +3,9 @@
 import { CornerBrackets } from "@/components/brand/CornerBrackets";
 import { BarcodeSticker } from "@/components/brand/BarcodeSticker";
 import { StepTrack } from "@/components/brand/StepTrack";
-import { Download, Calendar } from "lucide-react";
+import { useState } from "react";
+import { QrCode } from "@/components/pass/QrCode";
+import { Share2, Calendar } from "lucide-react";
 
 type DigitalPassProps = {
   token?: string;
@@ -15,6 +17,8 @@ type DigitalPassProps = {
   dateStr?: string;
   fragrance?: string;
   currentStep?: number;
+  /** ISO start time of the campus event, used for the calendar file */
+  startsAt?: string;
 };
 
 export function DigitalPass({
@@ -27,10 +31,56 @@ export function DigitalPass({
   dateStr = "Fri, 15 Jan • 10 AM",
   fragrance = "Hydra Energy",
   currentStep = 1,
+  startsAt,
 }: DigitalPassProps) {
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
   // Submission link URL encoded in the pass
   const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://wildhaibro.vigorspace.co";
   const submitUrl = `${appBaseUrl}/s/${token}`;
+  const passUrl = `${appBaseUrl}/pass/${token}`;
+
+  const sharePass = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "My Wild Hai Bro pass", url: passUrl });
+        return;
+      }
+      await navigator.clipboard.writeText(passUrl);
+      setShareMsg("Pass link copied!");
+    } catch {
+      setShareMsg("Copy this page's link from your browser.");
+    }
+    setTimeout(() => setShareMsg(null), 2500);
+  };
+
+  const addToCalendar = () => {
+    const start = startsAt ? new Date(startsAt) : null;
+    if (!start || isNaN(start.getTime())) return;
+    const end = new Date(start.getTime() + 8 * 60 * 60 * 1000);
+    const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const esc = (t: string) => t.replace(/([,;])/g, "\\$1");
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Wild Hai Bro//Pass//EN",
+      "BEGIN:VEVENT",
+      `UID:${token}@wildhaibro.vigorspace.co`,
+      `DTSTAMP:${fmt(new Date())}`,
+      `DTSTART:${fmt(start)}`,
+      `DTEND:${fmt(end)}`,
+      `SUMMARY:${esc("Wild Hai Bro - " + collegeName)}`,
+      `LOCATION:${esc(venue + ", " + collegeName)}`,
+      `DESCRIPTION:${esc("Show your pass " + passCode + " at the gate. " + passUrl)}`,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "wild-hai-bro.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="max-w-md mx-auto">
@@ -55,12 +105,14 @@ export function DigitalPass({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/wild-stone-logo.avif"
-              alt="Wild Stone"
-              className="h-3 w-auto object-contain brightness-0"
-            />
+            <span className="bg-ink px-1.5 py-1 rounded-xs flex items-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/wild-stone-logo.avif"
+                alt="Wild Stone"
+                className="h-3 w-auto object-contain"
+              />
+            </span>
             <span className="text-xs font-bold text-ink">×</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -92,7 +144,7 @@ export function DigitalPass({
               <span className="text-[9px] font-[family-name:var(--font-label)] text-bone/40 uppercase block">
                 CAMPUS
               </span>
-              <span className="text-xs font-[family-name:var(--font-label)] text-bone font-bold block truncate">
+              <span className="text-xs font-[family-name:var(--font-label)] text-bone font-bold block break-words leading-snug">
                 {collegeName}
               </span>
             </div>
@@ -100,7 +152,7 @@ export function DigitalPass({
               <span className="text-[9px] font-[family-name:var(--font-label)] text-bone/40 uppercase block">
                 DATE &amp; TIME
               </span>
-              <span className="text-xs font-[family-name:var(--font-label)] text-wild-orange font-bold block truncate">
+              <span className="text-xs font-[family-name:var(--font-label)] text-wild-orange font-bold block break-words leading-snug">
                 {dateStr}
               </span>
             </div>
@@ -108,7 +160,7 @@ export function DigitalPass({
               <span className="text-[9px] font-[family-name:var(--font-label)] text-bone/40 uppercase block">
                 VENUE
               </span>
-              <span className="text-xs font-[family-name:var(--font-body)] text-bone/70 block truncate">
+              <span className="text-xs font-[family-name:var(--font-body)] text-bone/70 block break-words">
                 {venue}
               </span>
             </div>
@@ -118,41 +170,7 @@ export function DigitalPass({
           <div className="text-center my-6">
             <CornerBrackets bracketSize={20} color="#000000" padding={12} className="inline-block">
               <div className="bg-bone text-ink p-4 rounded-xs inline-flex flex-col items-center shadow-md">
-                {/* Simulated high-contrast SVG QR */}
-                <svg width="150" height="150" viewBox="0 0 100 100" className="text-ink">
-                  {/* Position detection markers */}
-                  <rect x="5" y="5" width="28" height="28" fill="currentColor" />
-                  <rect x="9" y="9" width="20" height="20" fill="#E4E1D8" />
-                  <rect x="13" y="13" width="12" height="12" fill="currentColor" />
-
-                  <rect x="67" y="5" width="28" height="28" fill="currentColor" />
-                  <rect x="71" y="9" width="20" height="20" fill="#E4E1D8" />
-                  <rect x="75" y="13" width="12" height="12" fill="currentColor" />
-
-                  <rect x="5" y="67" width="28" height="28" fill="currentColor" />
-                  <rect x="9" y="71" width="20" height="20" fill="#E4E1D8" />
-                  <rect x="13" y="75" width="12" height="12" fill="currentColor" />
-
-                  {/* QR Data Grid Pattern */}
-                  <rect x="38" y="10" width="5" height="5" fill="currentColor" />
-                  <rect x="48" y="15" width="5" height="5" fill="currentColor" />
-                  <rect x="38" y="25" width="5" height="5" fill="currentColor" />
-                  <rect x="55" y="25" width="5" height="5" fill="currentColor" />
-                  <rect x="15" y="40" width="5" height="5" fill="currentColor" />
-                  <rect x="25" y="45" width="5" height="5" fill="currentColor" />
-                  <rect x="40" y="40" width="10" height="10" fill="currentColor" />
-                  <rect x="55" y="45" width="5" height="5" fill="currentColor" />
-                  <rect x="70" y="40" width="5" height="5" fill="currentColor" />
-                  <rect x="80" y="45" width="5" height="5" fill="currentColor" />
-                  <rect x="38" y="60" width="5" height="5" fill="currentColor" />
-                  <rect x="48" y="65" width="5" height="5" fill="currentColor" />
-                  <rect x="40" y="75" width="5" height="5" fill="currentColor" />
-                  <rect x="55" y="70" width="10" height="5" fill="currentColor" />
-                  <rect x="75" y="65" width="5" height="5" fill="currentColor" />
-                  <rect x="85" y="75" width="5" height="5" fill="currentColor" />
-                  <rect x="70" y="85" width="5" height="5" fill="currentColor" />
-                  <rect x="80" y="85" width="5" height="5" fill="currentColor" />
-                </svg>
+                <QrCode value={submitUrl} size={168} />
                 <span className="text-[10px] font-mono font-bold tracking-widest text-ink mt-2">
                   PASS CODE: {passCode}
                 </span>
@@ -200,15 +218,16 @@ export function DigitalPass({
         </a>
         <div className="flex gap-2">
           <button
-            onClick={() => alert("Pass image downloaded to photos!")}
+            onClick={sharePass}
             className="flex-1 bg-ink-2 border border-bone/25 text-bone font-[family-name:var(--font-label)] text-xs py-2.5 rounded-xs hover:bg-bone/10 min-h-[40px] flex items-center justify-center gap-1.5"
           >
-            <Download className="w-3.5 h-3.5 text-wild-orange" />
-            <span>Save to Photos</span>
+            <Share2 className="w-3.5 h-3.5 text-wild-orange" />
+            <span>{shareMsg || "Share Pass Link"}</span>
           </button>
           <button
-            onClick={() => alert("Added to calendar (.ics)!")}
-            className="flex-1 bg-ink-2 border border-bone/25 text-bone font-[family-name:var(--font-label)] text-xs py-2.5 rounded-xs hover:bg-bone/10 min-h-[40px] flex items-center justify-center gap-1.5"
+            onClick={addToCalendar}
+            disabled={!startsAt}
+            className="flex-1 bg-ink-2 border border-bone/25 text-bone font-[family-name:var(--font-label)] text-xs py-2.5 rounded-xs hover:bg-bone/10 min-h-[40px] flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Calendar className="w-3.5 h-3.5 text-wild-orange" />
             <span>Add to Calendar</span>

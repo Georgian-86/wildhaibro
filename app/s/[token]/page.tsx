@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { SubmissionForm } from "@/components/forms/SubmissionForm";
 import { StepTrack } from "@/components/brand/StepTrack";
 import { getAdminClient } from "@/lib/supabase-admin";
@@ -13,7 +14,7 @@ export default async function SubmissionRoute({
   const { token } = await params;
 
   let participant: any = null;
-  if (token && token !== "demo-token") {
+  if (token && token.length <= 64) {
     const { data } = await getAdminClient()
       .from("participants")
       .select("full_name, pass_code, college_id, college_other, generated_rap_name, fragrance_preference")
@@ -21,13 +22,14 @@ export default async function SubmissionRoute({
       .maybeSingle();
     participant = data;
   }
+  if (!participant) notFound();
 
   const matchingCollege = participant?.college_id 
     ? kolkataColleges.find((c) => c.id === participant.college_id) 
     : null;
 
   const collegeName = matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
-  const fullName = participant?.full_name || "Aryan Sen";
+  const fullName = participant.full_name;
   const rapName = participant?.generated_rap_name || "MC HYDRA";
 
   return (
@@ -56,7 +58,7 @@ export default async function SubmissionRoute({
           participantName={fullName}
           rapName={rapName}
           collegeName={collegeName}
-          isDemo={token === "demo-token"}
+          isDemo={false}
           token={token}
         />
       </div>
