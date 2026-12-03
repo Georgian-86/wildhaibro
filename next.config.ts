@@ -15,15 +15,25 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const base = [
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    ];
     return [
       {
-        source: "/:path*",
-        headers: [
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
+        // Everything except /admin: no camera.
+        source: "/((?!admin(?:/|$)).*)",
+        headers: [...base, { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" }],
+      },
+      {
+        // Admin QR scanner needs the camera (same origin only).
+        source: "/admin/:path*",
+        headers: [...base, { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
+      },
+      {
+        source: "/admin",
+        headers: [...base, { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
       },
     ];
   },
