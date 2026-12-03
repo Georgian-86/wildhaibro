@@ -1,4 +1,6 @@
+import QRCode from "qrcode";
 import { getCollege, formatCollegeDate } from "@/lib/colleges";
+import { appBaseUrl } from "@/lib/app-url";
 
 type SendPassEmailParams = {
   toEmail: string;
@@ -26,8 +28,9 @@ export async function sendPassEmail({
   }
 
   const fromEmail = process.env.RESEND_FROM_EMAIL || "Wild Hai Bro <info@vigorspace.co>";
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://wildhaibro.vigorspace.co";
-  const passUrl = `${appUrl}/pass/${passToken}`;
+  const passUrl = `${appBaseUrl()}/pass/${passToken}`;
+  // Inline (CID) PNG so the QR shows in Gmail/Outlook without loading remote images.
+  const qrPng = await QRCode.toBuffer(passUrl, { type: "png", width: 440, margin: 2, errorCorrectionLevel: "M" });
 
   const collegeObj = await getCollege(collegeId).catch(() => null);
   const collegeName = collegeObj?.name || collegeOther || "Kolkata Campus";
@@ -114,6 +117,16 @@ export async function sendPassEmail({
                 </tr>
               </table>
 
+              <!-- Pass QR -->
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 24px;">
+                <tr>
+                  <td align="center" style="background-color: #E4E1D8; padding: 16px; border-radius: 4px;">
+                    <img src="cid:pass-qr" width="200" height="200" alt="Your pass QR code" style="display: block; width: 200px; height: 200px; margin: 0 auto;">
+                    <div style="margin-top: 8px; color: #0F0E0C; font-family: monospace; font-size: 12px; font-weight: 700; letter-spacing: 2px;">SHOW THIS AT THE STALL &bull; ${passCode}</div>
+                  </td>
+                </tr>
+              </table>
+
               <!-- Big Orange CTA Button -->
               <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 24px;">
                 <tr>
@@ -171,6 +184,9 @@ export async function sendPassEmail({
         to: [toEmail],
         subject: `Your Wild Hai Bro Pass is Confirmed! [${passCode}]`,
         html: emailHtml,
+        attachments: [
+          { filename: "pass-qr.png", content: qrPng.toString("base64"), content_id: "pass-qr" },
+        ],
       }),
     });
 

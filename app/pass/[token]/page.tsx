@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadParticipantState } from "@/lib/participant-state";
 import { formatCollegeDate } from "@/lib/colleges";
+import { appBaseUrl } from "@/lib/app-url";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,7 @@ export default async function PassPage({
             endsAt={college?.endsAt}
             checkedIn={!!participant.checked_in_at}
             phase2Done={phase === "claimed"}
+            passUrl={`${appBaseUrl()}/pass/${token}`}
           />
         </div>
 

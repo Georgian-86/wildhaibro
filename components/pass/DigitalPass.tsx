@@ -21,6 +21,7 @@ type DigitalPassProps = {
   endsAt?: string;
   checkedIn?: boolean;
   phase2Done?: boolean;
+  passUrl?: string;
 };
 
 export function DigitalPass({
@@ -36,11 +37,11 @@ export function DigitalPass({
   endsAt,
   checkedIn = false,
   phase2Done = false,
+  passUrl: passUrlProp,
 }: DigitalPassProps) {
   const [shareMsg, setShareMsg] = useState<string | null>(null);
   // The QR encodes the pass URL; staff scanners extract the token from it.
-  const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://wildhaibro.vigorspace.co";
-  const passUrl = `${appBaseUrl}/pass/${token}`;
+  const passUrl = passUrlProp || `${process.env.NEXT_PUBLIC_APP_URL || "https://wildhaibro.vigorspace.co"}/pass/${token}`;
 
   const sharePass = async () => {
     try {
