@@ -2,44 +2,30 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminClient } from "@/lib/supabase-admin";
 import { rateLimit } from "@/lib/rate-limit";
 import { loadParticipantState } from "@/lib/participant-state";
+import { STORY_BUCKET, MAX_STORY_FILES, isOwnStoryPath } from "@/lib/story-upload";
 
 export const runtime = "nodejs";
 
-const BUCKET = "story-proofs";
-const MAX_FILES = 5;
-const MAX_FILE_BYTES = 2.5 * 1024 * 1024; // client compresses first; keeps request under Vercel's 4.5MB limit
-const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
-
-async function ensureBucket(supabase: ReturnType<typeof getAdminClient>) {
-  const { data } = await supabase.storage.getBucket(BUCKET);
-  if (data) return;
-  await supabase.storage.createBucket(BUCKET, {
-    public: false,
-    fileSizeLimit: 5 * 1024 * 1024,
-    allowedMimeTypes: Array.from(ALLOWED),
-  });
-}
-
+/**
+ * Phase 2 upload, step 2: the browser has already uploaded the screenshots to Storage via
+ * signed URLs (see /api/submit/upload-urls). Here we check the paths belong to this student
+ * and actually exist, then save the submission.
+ */
 export async function POST(req: NextRequest) {
   if (!rateLimit(req, "submit", 10)) {
     return NextResponse.json({ error: "Too many attempts. Please wait a few minutes." }, { status: 429 });
   }
   try {
-    const form = await req.formData();
-    const passToken = String(form.get("passToken") || "");
-    const tagConfirmed = form.get("tagConfirmed") === "true";
-    const files = form.getAll("screenshots").filter((f): f is File => typeof f !== "string");
+    const body = await req.json().catch(() => ({}));
+    const passToken = String(body.passToken || "");
+    const tagConfirmed = body.tagConfirmed === true;
+    const paths: string[] = Array.isArray(body.paths) ? body.paths.map(String) : [];
 
     if (!tagConfirmed) {
       return NextResponse.json({ error: "Please confirm your story tagged @wildhaibro." }, { status: 400 });
     }
-    if (files.length < 1 || files.length > MAX_FILES) {
-      return NextResponse.json({ error: `Upload between 1 and ${MAX_FILES} screenshots.` }, { status: 400 });
-    }
-    for (const f of files) {
-      if (!ALLOWED.has(f.type) || f.size > MAX_FILE_BYTES) {
-        return NextResponse.json({ error: "Screenshots must be JPG, PNG or WebP images under 2.5 MB." }, { status: 400 });
-      }
+    if (paths.length < 1 || paths.length > MAX_STORY_FILES || new Set(paths).size !== paths.length) {
+      return NextResponse.json({ error: `Upload between 1 and ${MAX_STORY_FILES} screenshots.` }, { status: 400 });
     }
 
     const state = await loadParticipantState(passToken);
@@ -56,26 +42,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "You've already submitted your story." }, { status: 409 });
     }
     const participant = state.participant;
+    if (!paths.every((p) => isOwnStoryPath(p, participant.id))) {
+      return NextResponse.json({ error: "Upload didn't match your pass. Please try again." }, { status: 400 });
+    }
+
     const supabase = getAdminClient();
+    // Every claimed file must really be in storage.
+    const { data: listed, error: listError } = await supabase.storage.from(STORY_BUCKET).list(participant.id, { limit: 100 });
+    if (listError) {
+      console.error("Storage list error:", listError);
+      return NextResponse.json({ error: "Couldn't verify your upload. Please try again." }, { status: 500 });
+    }
+    const present = new Set((listed ?? []).map((f) => `${participant.id}/${f.name}`));
+    if (!paths.every((p) => present.has(p))) {
+      return NextResponse.json({ error: "Some screenshots didn't finish uploading. Please try again." }, { status: 400 });
+    }
+
     // A rejected story can be redone: clear the old row (unique per participant).
     if (state.submission?.status === "rejected") {
       await supabase.from("submissions").delete().eq("id", state.submission.id);
-    }
-
-    await ensureBucket(supabase);
-    const paths: string[] = [];
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg";
-      const path = `${participant.id}/${Date.now()}_${i}.${ext}`;
-      const { error } = await supabase.storage
-        .from(BUCKET)
-        .upload(path, Buffer.from(await f.arrayBuffer()), { contentType: f.type, upsert: false });
-      if (error) {
-        console.error("Upload error:", error);
-        return NextResponse.json({ error: "Couldn't upload your screenshots. Please try again." }, { status: 500 });
-      }
-      paths.push(path);
     }
 
     const { data: inserted, error: insertError } = await supabase

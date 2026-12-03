@@ -29,7 +29,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-4">
       <h1 className="font-[family-name:var(--font-display)] text-2xl text-bone">ACTIVITY</h1>
-      <form className="flex flex-wrap gap-2 items-end">
+      <form className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 items-end">
         <label>
           <span className="admin-label">Action</span>
           <select name="action" defaultValue={sp.action || ""} className="admin-input">
@@ -45,10 +45,33 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
           <span className="admin-label">Staff</span>
           <input name="actor" defaultValue={sp.actor || ""} className="admin-input" placeholder="Name" />
         </label>
-        <button className="admin-btn-primary">Filter</button>
+        <button className="admin-btn-primary col-span-2 sm:col-span-1">Filter</button>
       </form>
-      <div className="admin-card overflow-x-auto">
-        <table className="w-full text-sm min-w-[600px]">
+      <ul className="md:hidden admin-card divide-y divide-bone/10">
+        {(data ?? []).map((e) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const p: any = Array.isArray(e.participants) ? e.participants[0] : e.participants;
+          const d = e.detail as Record<string, unknown>;
+          const extra = [d.claimCode, d.variant, d.status, d.reason, d.collegeMismatch ? "different college" : null].filter(Boolean).join(" · ");
+          return (
+            <li key={e.id} className="px-4 py-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-semibold text-bone">{LABELS[e.action] || e.action}</span>
+                <span className="text-xs text-bone/50 whitespace-nowrap">
+                  {new Date(e.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+                </span>
+              </div>
+              <div className="text-sm text-bone/70 mt-0.5">
+                {p?.full_name || "—"} <span className="text-bone/40">· by {e.actor}</span>
+              </div>
+              {extra && <div className="text-xs text-bone/50 mt-0.5 break-words">{extra}</div>}
+            </li>
+          );
+        })}
+        {!data?.length && <li className="px-4 py-6 text-center text-bone/50">No activity yet.</li>}
+      </ul>
+      <div className="hidden md:block admin-card overflow-x-auto">
+        <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-bone/50 text-xs uppercase">
               <th className="px-3 py-2">When</th>

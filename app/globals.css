@@ -45,6 +45,22 @@
   --animate-scramble: scramble 0.9s steps(10) forwards;
 }
 
+/* Phones: the 8px-grid spacing above is tuned for desktop and crowds text on small screens.
+   Tighten it (~0.6x) below 640px. Unlayered, so it beats Tailwind's theme layer. */
+@media (max-width: 639px) {
+  :root {
+    --spacing-1: 6px;
+    --spacing-2: 10px;
+    --spacing-3: 14px;
+    --spacing-4: 18px;
+    --spacing-5: 22px;
+    --spacing-6: 26px;
+    --spacing-8: 34px;
+    --spacing-10: 44px;
+    --spacing-12: 52px;
+  }
+}
+
 /* Custom keyframes */
 @keyframes stamp {
   0% { transform: scale(3) rotate(-15deg); opacity: 0; }
