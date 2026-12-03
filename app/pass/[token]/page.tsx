@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { loadParticipantState } from "@/lib/participant-state";
 import { formatCollegeDate } from "@/lib/colleges";
 import { appBaseUrl } from "@/lib/app-url";
+import { CheckInWatcher } from "@/components/pass/CheckInWatcher";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,7 @@ export default async function PassPage({
         </div>
       </div>
 
+      {!participant.checked_in_at && <CheckInWatcher token={token} />}
       <div className="max-w-4xl mx-auto space-y-16">
         {/* View 1: Digital Gig Ticket (Mobile-first) */}
         <div>

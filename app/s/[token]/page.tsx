@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SubmissionForm } from "@/components/forms/SubmissionForm";
 import { ClaimFlow } from "@/components/phase2/ClaimFlow";
 import { PhaseNotice } from "@/components/phase2/PhaseNotice";
+import { CheckInWatcher } from "@/components/pass/CheckInWatcher";
 import { PhaseTracker } from "@/components/phase2/PhaseTracker";
 import { loadParticipantState } from "@/lib/participant-state";
 import { formatCollegeDate, formatDateTime } from "@/lib/colleges";
@@ -24,6 +25,8 @@ export default async function Phase2Page({ params }: { params: Promise<{ token: 
   switch (phase) {
     case "phase1":
       content = (
+        <>
+        <CheckInWatcher token={token} />
         <PhaseNotice
           kind="locked"
           token={token}
@@ -34,6 +37,7 @@ export default async function Phase2Page({ params }: { params: Promise<{ token: 
               : "Phase 2 unlocks once you're scanned in at the event. Show the QR on your pass at the Wild Hai Bro stall."
           }
         />
+        </>
       );
       break;
     case "closed":
