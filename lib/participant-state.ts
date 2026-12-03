@@ -52,6 +52,15 @@ export async function loadParticipantState(token: string): Promise<ParticipantSt
       .maybeSingle(),
   ]);
 
+  // Fail loudly: treating a failed lookup as "no story / no claim" would let a student redo steps.
+  if (sub.error) {
+    console.error("loadParticipantState submissions error:", sub.error);
+    throw new Error("Couldn't load submission");
+  }
+  if (claim.error) {
+    console.error("loadParticipantState gift_claims error:", claim.error);
+    throw new Error("Couldn't load gift claim");
+  }
   const submission = (sub.data as SubmissionRow | null) ?? null;
   const claimRow = (claim.data as ClaimRow | null) ?? null;
   const phase = getPhaseState(
