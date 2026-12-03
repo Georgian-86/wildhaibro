@@ -160,7 +160,7 @@ export function DigitalPass({
                 {dateStr}
               </span>
             </div>
-            <div className="col-span-2 pt-2 border-t border-bone/10">
+            <div className="col-span-full pt-2 border-t border-bone/10">
               <span className="text-[9px] font-[family-name:var(--font-label)] text-bone/40 uppercase block">
                 VENUE
               </span>
