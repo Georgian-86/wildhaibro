@@ -2,6 +2,19 @@
 -- Run once in the Supabase SQL Editor (after schema.sql). Safe to re-run.
 
 -- 1. Colleges ---------------------------------------------------------------
+-- If an older, differently shaped "colleges" table exists (no "name" column),
+-- keep its data as colleges_legacy and create the one this app expects.
+do $$ begin
+  if exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'colleges')
+     and not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'colleges' and column_name = 'name') then
+    if exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'colleges_legacy') then
+      raise exception 'Both colleges (old shape) and colleges_legacy exist. Rename or drop one, then re-run.';
+    end if;
+    alter table public.colleges rename to colleges_legacy;
+    raise notice 'Old colleges table renamed to colleges_legacy.';
+  end if;
+end $$;
+
 create table if not exists public.colleges (
   id text primary key,
   name text not null,
@@ -35,6 +48,16 @@ alter table public.participants add column if not exists checked_in_at timestamp
 alter table public.participants add column if not exists checked_in_by text;
 create index if not exists participants_college_idx on public.participants (college_id);
 create index if not exists participants_pass_code_idx on public.participants (pass_code);
+
+-- Drop any old foreign key from participants to the renamed legacy table.
+do $$ declare c record; begin
+  for c in select conname from pg_constraint
+           where conrelid = 'public.participants'::regclass and contype = 'f'
+             and confrelid = to_regclass('public.colleges_legacy') loop
+    execute format('alter table public.participants drop constraint %I', c.conname);
+    raise notice 'Dropped old foreign key % (pointed at colleges_legacy).', c.conname;
+  end loop;
+end $$;
 
 -- Legacy "Other" rows have college_id null; NOT VALID skips checking old rows.
 do $$ begin
