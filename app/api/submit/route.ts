@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       .from("submissions")
       .insert({
         participant_id: participant.id,
-        product_preference: "pending-pick",
+        product_preference: null, // set when the student picks a variant
         tag_confirmed: true,
         story_screenshot_urls: paths,
         status: "pending",

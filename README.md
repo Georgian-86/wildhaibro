@@ -2,7 +2,7 @@
 
 ## Setup for the attendance / gift / admin release
 
-1. In the Supabase SQL Editor run `supabase/schema.sql` (if new) then `supabase/migrations/002_phases_admin.sql` and `supabase/migrations/003_unique_phone.sql`. Re-running is safe.
+1. In the Supabase SQL Editor run `supabase/schema.sql` (if new) then `supabase/migrations/002_phases_admin.sql`, `003_unique_phone.sql` and `004_submission_variant_nullable.sql`. Re-running is safe.
 2. Set env vars (see `.env.example`): `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` (32+ random chars, e.g. `openssl rand -hex 32`).
 3. Staff sign in at `/admin/login` with the shared password and their own name.
 

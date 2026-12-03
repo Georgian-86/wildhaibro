@@ -13,7 +13,7 @@ export type ParticipantRow = {
   fragrance_preference: string | null;
   checked_in_at: string | null;
 };
-export type SubmissionRow = { id: string; status: string; product_preference: string; created_at: string };
+export type SubmissionRow = { id: string; status: string; product_preference: string | null; created_at: string };
 export type ClaimRow = {
   id: string;
   claim_code: string;
