@@ -44,17 +44,18 @@ export async function sendPassEmail({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Wild Hai Bro Kolkata Fest Pass</title>
+  <style>@media only screen and (max-width:480px){.em-outer{padding:8px 0 !important}.em-card{border-left-width:0 !important;border-right-width:0 !important;border-radius:0 !important}.em-body{padding:20px 16px !important}.em-h1{font-size:21px !important}.em-head{padding:10px 16px !important}}</style>
 </head>
 <body style="margin: 0; padding: 0; background-color: #0F0E0C; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #E4E1D8;">
-  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #0F0E0C; padding: 24px 12px;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" class="em-outer" style="background-color: #0F0E0C; padding: 20px 10px;">
     <tr>
       <td align="center">
         <!-- Main Container Card -->
-        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 540px; background-color: #171614; border: 2px solid #F0410C; border-radius: 4px; overflow: hidden; box-shadow: 0 4px 24px rgba(240,65,12,0.25);">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" class="em-card" style="max-width: 540px; background-color: #171614; border: 2px solid #F0410C; border-radius: 4px; overflow: hidden; box-shadow: 0 4px 24px rgba(240,65,12,0.25);">
           
           <!-- Top Orange Banner -->
           <tr>
-            <td style="background-color: #F0410C; padding: 12px 20px; text-align: left;">
+            <td class="em-head" style="background-color: #F0410C; padding: 12px 20px; text-align: left;">
               <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
                 <tr>
                   <td style="color: #0F0E0C; font-weight: 900; font-size: 14px; letter-spacing: 2px; text-transform: uppercase;">
@@ -70,12 +71,12 @@ export async function sendPassEmail({
 
           <!-- Ticket Body -->
           <tr>
-            <td style="padding: 28px 24px;">
+            <td class="em-body" style="padding: 24px 22px;">
               <p style="margin: 0 0 6px 0; color: #F0410C; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
                 OFFICIAL ENTRY PASS CONFIRMATION
               </p>
               
-              <h1 style="margin: 0 0 16px 0; color: #E4E1D8; font-size: 24px; font-weight: 900; text-transform: uppercase; line-height: 1.2;">
+              <h1 class="em-h1" style="margin: 0 0 16px 0; color: #E4E1D8; font-size: 24px; font-weight: 900; text-transform: uppercase; line-height: 1.2;">
                 YO ${fullName.toUpperCase()}, YOU&apos;RE IN THE CYPHER.
               </h1>
 

@@ -143,7 +143,7 @@ export function DigitalPass({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mb-6 p-3 bg-ink-2 border border-bone/10 rounded-sm">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 mb-6 p-3 bg-ink-2 border border-bone/10 rounded-sm">
             <div>
               <span className="text-[9px] font-[family-name:var(--font-label)] text-bone/40 uppercase block">
                 CAMPUS
@@ -160,7 +160,7 @@ export function DigitalPass({
                 {dateStr}
               </span>
             </div>
-            <div className="col-span-2 pt-2 border-t border-bone/10">
+            <div className="col-span-full pt-2 border-t border-bone/10">
               <span className="text-[9px] font-[family-name:var(--font-label)] text-bone/40 uppercase block">
                 VENUE
               </span>

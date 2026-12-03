@@ -43,7 +43,7 @@ export default async function Dashboard() {
             {live.length ? `Live now: ${live.map((c) => c.name).join(", ")}` : "No college event is live right now."}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
           <Link href="/admin/scan?mode=attendance" className="admin-btn-primary">
             <ScanLine className="w-[16px] h-[16px]" /> Scan attendance
           </Link>
@@ -62,9 +62,54 @@ export default async function Dashboard() {
       </section>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        <section className="admin-card lg:col-span-2 overflow-x-auto" aria-label="By college">
+        <section className="admin-card lg:col-span-2" aria-label="By college">
           <h2 className="admin-label p-4 pb-2">By college</h2>
-          <table className="w-full text-sm min-w-[640px]">
+          <ul className="md:hidden divide-y divide-bone/10 border-t border-bone/10">
+            {colleges.map((c) => {
+              const s = byCollege[c.id] ?? EMPTY;
+              const status = getEventStatus(c);
+              return (
+                <li key={c.id} className={`px-4 py-3 ${c.isActive ? "" : "opacity-50"}`}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <Link href={`/admin/students?college=${c.id}`} className="font-semibold text-bone hover:text-wild-orange min-w-0">
+                      {c.name}
+                    </Link>
+                    <span className="text-xs text-bone/60 tabular-nums whitespace-nowrap">{s.registered} reg · {s.stories} stories</span>
+                  </div>
+                  <div className="text-xs text-bone/50 flex items-center gap-2 mt-0.5">
+                    {formatCollegeDate(c)}
+                    {status === "live" && <span className="px-1.5 bg-wild-orange text-ink font-bold text-[10px]">LIVE</span>}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 mt-2">
+                    <div>
+                      <div className="text-[11px] text-bone/60 tabular-nums mb-1">
+                        Checked in {s.checked_in} <span className="text-bone/40">({pct(s.checked_in, s.registered)}%)</span>
+                      </div>
+                      <Bar value={s.checked_in} max={s.registered} label={`${s.checked_in} of ${s.registered} checked in`} />
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-bone/60 tabular-nums mb-1">
+                        Samples {s.redeemed} <span className="text-bone/40">/ {s.claims}</span>
+                      </div>
+                      <Bar value={s.redeemed} max={s.claims} color="#22c55e" label={`${s.redeemed} of ${s.claims} samples given`} />
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+            {unassigned && (
+              <li className="px-4 py-3 text-sm">
+                <Link href="/admin/students?college=unassigned" className="font-semibold text-bone hover:text-wild-orange">
+                  Unassigned (legacy “Other”)
+                </Link>
+                <div className="text-xs text-bone/50">
+                  {unassigned.registered} reg · {unassigned.checked_in} in · {unassigned.redeemed} samples
+                </div>
+              </li>
+            )}
+          </ul>
+          <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-bone/50 text-xs uppercase">
                 <th className="px-4 py-2 font-semibold">College</th>
@@ -121,6 +166,7 @@ export default async function Dashboard() {
               )}
             </tbody>
           </table>
+          </div>
         </section>
 
         <section className="admin-card p-4" aria-label="Favourite variants">

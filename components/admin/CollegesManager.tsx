@@ -127,8 +127,52 @@ export function CollegesManager({ colleges, registered }: { colleges: College[];
         </form>
       )}
 
-      <div className="admin-card overflow-x-auto">
-        <table className="w-full text-sm min-w-[640px]">
+      <ul className="md:hidden admin-card divide-y divide-bone/10">
+          {colleges.map((c) => {
+            const st = getEventStatus(c);
+            const closes = new Date(new Date(c.endsAt).getTime() + c.graceMinutes * 60000);
+            const n = registered[c.id] ?? 0;
+            return (
+              <li key={c.id} className={`px-4 py-3 ${c.isActive ? "" : "opacity-50"}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-bone">
+                      {c.name}
+                      {st === "live" && <span className="ml-2 px-1.5 bg-wild-orange text-ink text-[10px] font-bold align-middle">LIVE</span>}
+                      {st === "done" && <span className="ml-2 text-[10px] text-bone/40 align-middle">DONE</span>}
+                    </div>
+                    <div className="text-xs text-bone/50">
+                      {c.venue} · {c.city} {!c.isActive && "· inactive"}
+                    </div>
+                  </div>
+                  <div className="flex gap-1 shrink-0">
+                    <button className="admin-btn !min-h-[36px] !px-2.5" onClick={() => open(c)} aria-label={`Edit ${c.name}`}>
+                      <Pencil className="w-[16px] h-[16px]" />
+                    </button>
+                    <button
+                      className="admin-btn !min-h-[36px] !px-2.5"
+                      onClick={() => remove(c)}
+                      disabled={n > 0}
+                      title={n > 0 ? "Has registrations — deactivate instead" : "Delete"}
+                      aria-label={`Delete ${c.name}`}
+                    >
+                      <Trash2 className="w-[16px] h-[16px]" />
+                    </button>
+                  </div>
+                </div>
+                <div className="mt-2 text-sm text-bone/80">{formatCollegeDate(c)}</div>
+                <div className="mt-1 flex justify-between text-xs text-bone/50">
+                  <span>
+                    Phase 2 closes {closes.toLocaleTimeString("en-IN", { timeZone: TZ, hour: "numeric", minute: "2-digit" })} (+{c.graceMinutes} min)
+                  </span>
+                  <span className="tabular-nums">{n} registered</span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden md:block admin-card overflow-x-auto">
+        <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-bone/50 text-xs uppercase">
               <th className="px-3 py-2">College</th>

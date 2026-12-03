@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CornerBrackets } from "@/components/brand/CornerBrackets";
 import { HazardStripes } from "@/components/brand/HazardStripes";
 import { Camera, Check } from "lucide-react";
+import { createClient } from "@supabase/supabase-js";
 
 type SubmissionFormProps = {
   participantName?: string;
@@ -82,14 +83,38 @@ export function SubmissionForm({
     }
 
     setIsSubmitting(true);
-    setProgress(30);
+    setProgress(10);
     try {
-      const body = new FormData();
-      body.append("passToken", token);
-      body.append("tagConfirmed", "true");
-      files.forEach((f) => body.append("screenshots", f));
-      const res = await fetch("/api/submit", { method: "POST", body });
-      setProgress(80);
+      // 1. Ask the server for one-time upload links (checks you're allowed to submit).
+      const urlRes = await fetch("/api/submit/upload-urls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passToken: token, count: files.length }),
+      });
+      const urlData = await urlRes.json();
+      if (!urlRes.ok) throw new Error(urlData.error || "Couldn't start the upload.");
+
+      // 2. Upload each screenshot straight to storage.
+      const storage = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      }).storage.from(urlData.bucket);
+      const uploads: { path: string; token: string }[] = urlData.uploads;
+      let done = 0;
+      await Promise.all(
+        uploads.map(async (u, i) => {
+          const { error } = await storage.uploadToSignedUrl(u.path, u.token, files[i], { contentType: "image/jpeg" });
+          if (error) throw new Error("A screenshot failed to upload. Check your connection and try again.");
+          done++;
+          setProgress(10 + Math.round((done / uploads.length) * 75));
+        }),
+      );
+
+      // 3. Save the submission.
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passToken: token, tagConfirmed: true, paths: uploads.map((u) => u.path) }),
+      });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || "Submission failed");

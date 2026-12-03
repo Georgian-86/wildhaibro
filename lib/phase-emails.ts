@@ -49,18 +49,18 @@ async function send(to: string, subject: string, html: string, attachments: Atta
 
 function shell(preheader: string, body: string) {
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Wild Hai Bro</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Wild Hai Bro</title><style>@media only screen and (max-width:480px){.em-outer{padding:8px 0 !important}.em-card{border-left-width:0 !important;border-right-width:0 !important;border-radius:0 !important}.em-body{padding:20px 16px !important}.em-h1{font-size:21px !important}.em-head{padding:10px 16px !important}}</style></head>
 <body style="margin:0;padding:0;background-color:${INK};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${BONE};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
-<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:${INK};padding:24px 12px;"><tr><td align="center">
-<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width:540px;background-color:#171614;border:2px solid ${ORANGE};border-radius:4px;overflow:hidden;">
-  <tr><td style="background-color:${ORANGE};padding:12px 20px;">
+<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" class="em-outer" style="background-color:${INK};padding:20px 10px;"><tr><td align="center">
+<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" class="em-card" style="max-width:540px;background-color:#171614;border:2px solid ${ORANGE};border-radius:4px;overflow:hidden;">
+  <tr><td class="em-head" style="background-color:${ORANGE};padding:12px 20px;">
     <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"><tr>
       <td style="color:${INK};font-weight:900;font-size:14px;letter-spacing:2px;text-transform:uppercase;">WILD HAI BRO &times; WILD STONE</td>
       <td align="right" style="color:${INK};font-weight:700;font-size:11px;letter-spacing:1px;">KOLKATA CAMPUS TOUR</td>
     </tr></table>
   </td></tr>
-  <tr><td style="padding:28px 24px;">${body}
+  <tr><td class="em-body" style="padding:24px 22px;">${body}
     <p style="margin:24px 0 0 0;color:#737069;font-size:11px;text-align:center;line-height:1.4;">Wild Stone &bull; Wild Hai Bro &times; Vigor Launchpad Kolkata Tour</p>
   </td></tr>
 </table>
@@ -87,7 +87,7 @@ export function checkInEmailHtml(d: { fullName: string; phase2Url: string; colle
   const phase2Url = d.phase2Url;
   const body = `
     <p style="margin:0 0 6px 0;color:#22c55e;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">&#10003; PHASE 1 DONE &bull; YOU&apos;RE CHECKED IN</p>
-    <h1 style="margin:0 0 14px 0;color:${BONE};font-size:26px;font-weight:900;text-transform:uppercase;line-height:1.15;">${firstName}, YOUR FREE WILD STONE SAMPLE IS WAITING.</h1>
+    <h1 class="em-h1" style="margin:0 0 14px 0;color:${BONE};font-size:24px;font-weight:900;text-transform:uppercase;line-height:1.15;">${firstName}, YOUR FREE WILD STONE SAMPLE IS WAITING.</h1>
     <p style="margin:0 0 20px 0;color:${MUTED};font-size:14px;line-height:1.5;">
       Phase 2 is now unlocked${college ? ` at <strong style="color:${BONE};">${esc(college.name)}</strong>` : ""}. Two quick steps and a free Wild Stone perfume sample is yours. On the house.
     </p>
@@ -114,7 +114,7 @@ export function giftEmailHtml(d: { fullName: string; giftUrl: string; claimCode:
 
   const body = `
     <p style="margin:0 0 6px 0;color:${ORANGE};font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">&#127873; FREE SAMPLE UNLOCKED</p>
-    <h1 style="margin:0 0 14px 0;color:${BONE};font-size:26px;font-weight:900;text-transform:uppercase;line-height:1.15;">RESPECT, ${firstName}. WILD STONE ${variantName.toUpperCase()} IS YOURS.</h1>
+    <h1 class="em-h1" style="margin:0 0 14px 0;color:${BONE};font-size:24px;font-weight:900;text-transform:uppercase;line-height:1.15;">RESPECT, ${firstName}. WILD STONE ${variantName.toUpperCase()} IS YOURS.</h1>
     <p style="margin:0 0 20px 0;color:${MUTED};font-size:14px;line-height:1.5;">Show this QR at the Wild Hai Bro sample counter. Staff scan it once and hand over your free sample.</p>
     <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin:0 0 20px 0;border:2px solid ${color};border-radius:4px;"><tr>
       ${bottle ? `<td width="38%" style="padding:12px;vertical-align:middle;"><img src="${IMG_BASE}/campaign/${bottle}" width="160" alt="Wild Stone ${variantName}" style="display:block;width:100%;max-width:160px;height:auto;border-radius:2px;"></td>` : ""}
