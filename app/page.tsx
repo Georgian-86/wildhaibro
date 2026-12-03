@@ -11,8 +11,12 @@ import { WallOfWild } from "@/components/sections/WallOfWild";
 import { FAQ } from "@/components/sections/FAQ";
 import { Footer } from "@/components/sections/Footer";
 import { StickyMobileCTA } from "@/components/brand/StickyMobileCTA";
+import { getColleges } from "@/lib/colleges";
 
-export default function HomePage() {
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const colleges = await getColleges().catch(() => []);
   return (
     <main className="min-h-screen bg-ink text-bone selection:bg-wild-orange selection:text-ink">
       {/* 1. Hero */}
@@ -31,7 +35,7 @@ export default function HomePage() {
       <HowItWorks />
 
       {/* 6. The Tour */}
-      <TourDates />
+      <TourDates colleges={colleges} />
 
       {/* 7. What You Win */}
       <Prizes />
@@ -40,7 +44,7 @@ export default function HomePage() {
       <FragranceRange />
 
       {/* 9. Registration Form */}
-      <RegistrationSection />
+      <RegistrationSection colleges={colleges} />
 
       {/* 10. Wall of the Wild */}
       <WallOfWild />

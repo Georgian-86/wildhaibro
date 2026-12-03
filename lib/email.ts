@@ -1,4 +1,6 @@
-import { kolkataColleges } from "@/config/event";
+import QRCode from "qrcode";
+import { getCollege, formatCollegeDate } from "@/lib/colleges";
+import { appBaseUrl } from "@/lib/app-url";
 
 type SendPassEmailParams = {
   toEmail: string;
@@ -26,13 +28,14 @@ export async function sendPassEmail({
   }
 
   const fromEmail = process.env.RESEND_FROM_EMAIL || "Wild Hai Bro <info@vigorspace.co>";
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://wildhaibro.vigorspace.co";
-  const passUrl = `${appUrl}/pass/${passToken}`;
+  const passUrl = `${appBaseUrl()}/pass/${passToken}`;
+  // Inline (CID) PNG so the QR shows in Gmail/Outlook without loading remote images.
+  const qrPng = await QRCode.toBuffer(passUrl, { type: "png", width: 440, margin: 2, errorCorrectionLevel: "M" });
 
-  const collegeObj = collegeId ? kolkataColleges.find((c) => c.id === collegeId) : null;
-  const collegeName = collegeObj?.collegeName || collegeOther || "Kolkata Campus";
-  const venue = collegeObj?.venue || "Main Auditorium Grounds";
-  const eventDate = "Fri, 15 Jan • 10:00 AM - 6:00 PM";
+  const collegeObj = await getCollege(collegeId).catch(() => null);
+  const collegeName = collegeObj?.name || collegeOther || "Kolkata Campus";
+  const venue = collegeObj?.venue || "Venue to be announced";
+  const eventDate = collegeObj ? formatCollegeDate(collegeObj) : "Date to be announced";
 
   const emailHtml = `
 <!DOCTYPE html>
@@ -77,7 +80,7 @@ export async function sendPassEmail({
               </h1>
 
               <p style="margin: 0 0 20px 0; color: #A6A39D; font-size: 13px; line-height: 1.5;">
-                Your campus fest pass for <strong style="color: #E4E1D8;">${collegeName}</strong> has been confirmed. Keep this email or save your ticket link. Scan the QR code at the stall to claim your sample and enter the rap arena.
+                Your campus fest pass for <strong style="color: #E4E1D8;">${collegeName}</strong> has been confirmed. Keep this email or save your ticket link. Show the QR on your pass at the Wild Hai Bro stall on event day to check in &mdash; that unlocks Phase 2 and your free sample.
               </p>
 
               <!-- Stub Details Box -->
@@ -114,6 +117,16 @@ export async function sendPassEmail({
                 </tr>
               </table>
 
+              <!-- Pass QR -->
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 24px;">
+                <tr>
+                  <td align="center" style="background-color: #E4E1D8; padding: 16px; border-radius: 4px;">
+                    <img src="cid:pass-qr" width="200" height="200" alt="Your pass QR code" style="display: block; width: 200px; height: 200px; margin: 0 auto;">
+                    <div style="margin-top: 8px; color: #0F0E0C; font-family: monospace; font-size: 12px; font-weight: 700; letter-spacing: 2px;">SHOW THIS AT THE STALL &bull; ${passCode}</div>
+                  </td>
+                </tr>
+              </table>
+
               <!-- Big Orange CTA Button -->
               <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 24px;">
                 <tr>
@@ -131,13 +144,13 @@ export async function sendPassEmail({
                   <td>
                     <p style="margin: 0 0 6px 0; color: #E4E1D8; font-size: 12px; font-weight: 700;">WHAT TO DO ON CAMPUS DAY:</p>
                     <p style="margin: 0 0 4px 0; color: #A6A39D; font-size: 11px; line-height: 1.4;">
-                      1. Show your QR ticket at the Wild Hai Bro arena stall.
+                      1. Phase 1: show your pass QR at the Wild Hai Bro stall to get checked in.
                     </p>
                     <p style="margin: 0 0 4px 0; color: #A6A39D; font-size: 11px; line-height: 1.4;">
-                      2. Step up to the mic, battle a friend, and pick your Wild Stone Hydra Energy sample.
+                      2. Phase 2 unlocks on your pass: share a story tagging <strong>@wildhaibro</strong> and upload the screenshot.
                     </p>
                     <p style="margin: 0; color: #A6A39D; font-size: 11px; line-height: 1.4;">
-                      3. Share a 9:16 story tagging <strong>@wildhaibro</strong> to qualify for full bottles.
+                      3. Pick your favourite Wild Stone variant, get your gift code, and collect your free sample at the counter.
                     </p>
                   </td>
                 </tr>
@@ -171,6 +184,9 @@ export async function sendPassEmail({
         to: [toEmail],
         subject: `Your Wild Hai Bro Pass is Confirmed! [${passCode}]`,
         html: emailHtml,
+        attachments: [
+          { filename: "pass-qr.png", content: qrPng.toString("base64"), content_id: "pass-qr" },
+        ],
       }),
     });
 

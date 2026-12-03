@@ -4,7 +4,10 @@ import { getAdminClient } from "@/lib/supabase-admin";
 import { rateLimit } from "@/lib/rate-limit";
 import { registrationSchema } from "@/components/forms/shared/schema";
 import { sendPassEmail } from "@/lib/email";
+import { getCollege } from "@/lib/colleges";
 
+const PHONE_TAKEN =
+  "This mobile number is already registered. Use the email you signed up with to get your pass back, or use a different number.";
 
 function generateToken() {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -42,16 +45,20 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
-    const isOtherCollege = data.collegeId === "other";
-    const collegeIdVal = isOtherCollege ? null : data.collegeId;
-    const collegeOtherVal = isOtherCollege ? (data.collegeOther || "Other") : (data.collegeOther || null);
+    const college = await getCollege(data.collegeId);
+    if (!college || !college.isActive) {
+      return NextResponse.json({ error: "Please pick your college from the list." }, { status: 400 });
+    }
+    const collegeIdVal = college.id;
 
     // Check for existing participant with same email and college
-    let checkQuery = supabase.from("participants").select("*").eq("email", data.email);
-    if (collegeIdVal) {
-      checkQuery = checkQuery.eq("college_id", collegeIdVal);
-    }
-    const { data: existing } = await checkQuery.maybeSingle();
+    const { data: existing } = await supabase
+      .from("participants")
+      .select("pass_token, pass_code")
+      .eq("email", data.email)
+      .eq("college_id", collegeIdVal)
+      .limit(1)
+      .maybeSingle();
 
     if (existing) {
       // Return existing pass so user can access it
@@ -65,6 +72,26 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    // One registration per mobile number, across all colleges.
+    const { data: phoneOwner } = await supabase
+      .from("participants")
+      .select("email, pass_token, pass_code")
+      .eq("phone", data.phone)
+      .limit(1)
+      .maybeSingle();
+
+    if (phoneOwner) {
+      if (phoneOwner.email?.toLowerCase() === data.email) {
+        // Same person coming back: hand them their existing pass.
+        return NextResponse.json({
+          success: true,
+          alreadyRegistered: true,
+          participant: { passToken: phoneOwner.pass_token, passCode: phoneOwner.pass_code },
+        });
+      }
+      return NextResponse.json({ error: PHONE_TAKEN }, { status: 409 });
+    }
+
     const passToken = generateToken();
     const passCode = generatePassCode();
 
@@ -75,7 +102,7 @@ export async function POST(req: NextRequest) {
       email: data.email,
       phone: data.phone,
       college_id: collegeIdVal,
-      college_other: collegeOtherVal,
+      college_other: null,
       year_of_study: data.yearOfStudy,
       instagram_handle: data.instagramHandle,
       goat_rapper: data.goatRapper || null,
@@ -93,6 +120,10 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (insertError) {
+      // Unique index on phone: two sign-ups with the same number raced each other.
+      if (insertError.code === "23505" && /phone/i.test(insertError.message + (insertError.details ?? ""))) {
+        return NextResponse.json({ error: PHONE_TAKEN }, { status: 409 });
+      }
       console.error("Supabase insert error:", insertError);
       return NextResponse.json(
         { error: "Failed to register. Please try again." },

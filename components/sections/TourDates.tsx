@@ -1,9 +1,11 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { kolkataColleges, getEventStatus } from "@/config/event";
+import { getEventStatus, formatTime, type College } from "@/lib/college-format";
 
-export function TourDates() {
+const TZ = "Asia/Kolkata";
+
+export function TourDates({ colleges }: { colleges: College[] }) {
   const reduced = useReducedMotion();
 
   const handleSelectCollege = (collegeId: string) => {
@@ -23,7 +25,7 @@ export function TourDates() {
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-2">
             <span className="font-[family-name:var(--font-label)] text-xs uppercase tracking-[0.3em] font-black px-3 py-1 bg-ink text-bone">
-              10 COLLEGES • 1 CITY
+              {colleges.length} COLLEGES • 1 CITY
             </span>
           </div>
 
@@ -42,13 +44,16 @@ export function TourDates() {
         </div>
 
         {/* 2-Column Compact Grid (~80-85px row height) */}
+        {colleges.length === 0 && (
+          <p className="text-center font-[family-name:var(--font-label)] text-sm font-bold">Tour dates announcing soon.</p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {kolkataColleges.map((event, i) => {
+          {colleges.map((event, i) => {
             const status = getEventStatus(event);
             const dateObj = new Date(event.startsAt);
-            const dayNum = dateObj.getDate();
-            const monthStr = dateObj.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
-            const weekdayStr = dateObj.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
+            const dayNum = Number(dateObj.toLocaleDateString("en-US", { timeZone: TZ, day: "numeric" }));
+            const monthStr = dateObj.toLocaleDateString("en-US", { timeZone: TZ, month: "short" }).toUpperCase();
+            const weekdayStr = dateObj.toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }).toUpperCase();
 
             return (
               <motion.button
@@ -59,7 +64,7 @@ export function TourDates() {
                 whileInView={{ y: 0, opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.03, duration: 0.25 }}
-                aria-label={`Select ${event.collegeName}`}
+                aria-label={`Select ${event.name}`}
               >
                 {/* Left: Stacked Date */}
                 <div className="flex items-center gap-2.5 flex-shrink-0 w-20 sm:w-28 border-r border-bone/15 pr-2.5">
@@ -79,10 +84,10 @@ export function TourDates() {
                 {/* Middle: College & Venue */}
                 <div className="flex-1 min-w-0 px-3">
                   <h3 className="font-[family-name:var(--font-label)] text-sm sm:text-base text-bone font-bold group-hover:text-wild-orange transition-colors leading-snug">
-                    {event.collegeName}
+                    {event.name}
                   </h3>
                   <p className="font-[family-name:var(--font-body)] text-xs text-bone/70 mt-1 leading-snug">
-                    {event.venue} • <span className="text-wild-orange/80">10 AM - 6 PM</span>
+                    {event.venue} • <span className="text-wild-orange/80">{formatTime(event.startsAt)} – {formatTime(event.endsAt)}</span>
                   </p>
                 </div>
 

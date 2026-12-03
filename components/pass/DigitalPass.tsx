@@ -2,10 +2,10 @@
 
 import { CornerBrackets } from "@/components/brand/CornerBrackets";
 import { BarcodeSticker } from "@/components/brand/BarcodeSticker";
-import { StepTrack } from "@/components/brand/StepTrack";
+import { PhaseTracker } from "@/components/phase2/PhaseTracker";
 import { useState } from "react";
 import { QrCode } from "@/components/pass/QrCode";
-import { Share2, Calendar } from "lucide-react";
+import { Share2, Calendar, Lock } from "lucide-react";
 
 type DigitalPassProps = {
   token?: string;
@@ -16,9 +16,12 @@ type DigitalPassProps = {
   venue?: string;
   dateStr?: string;
   fragrance?: string;
-  currentStep?: number;
   /** ISO start time of the campus event, used for the calendar file */
   startsAt?: string;
+  endsAt?: string;
+  checkedIn?: boolean;
+  phase2Done?: boolean;
+  passUrl?: string;
 };
 
 export function DigitalPass({
@@ -30,14 +33,15 @@ export function DigitalPass({
   venue = "Main Auditorium Grounds",
   dateStr = "Fri, 15 Jan • 10 AM",
   fragrance = "Hydra Energy",
-  currentStep = 1,
   startsAt,
+  endsAt,
+  checkedIn = false,
+  phase2Done = false,
+  passUrl: passUrlProp,
 }: DigitalPassProps) {
   const [shareMsg, setShareMsg] = useState<string | null>(null);
-  // Submission link URL encoded in the pass
-  const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://wildhaibro.vigorspace.co";
-  const submitUrl = `${appBaseUrl}/s/${token}`;
-  const passUrl = `${appBaseUrl}/pass/${token}`;
+  // The QR encodes the pass URL; staff scanners extract the token from it.
+  const passUrl = passUrlProp || `${process.env.NEXT_PUBLIC_APP_URL || "https://wildhaibro.vigorspace.co"}/pass/${token}`;
 
   const sharePass = async () => {
     try {
@@ -56,7 +60,8 @@ export function DigitalPass({
   const addToCalendar = () => {
     const start = startsAt ? new Date(startsAt) : null;
     if (!start || isNaN(start.getTime())) return;
-    const end = new Date(start.getTime() + 8 * 60 * 60 * 1000);
+    const endParsed = endsAt ? new Date(endsAt) : null;
+    const end = endParsed && !isNaN(endParsed.getTime()) ? endParsed : new Date(start.getTime() + 8 * 60 * 60 * 1000);
     const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     const esc = (t: string) => t.replace(/([,;])/g, "\\$1");
     const ics = [
@@ -84,9 +89,8 @@ export function DigitalPass({
 
   return (
     <div className="max-w-md mx-auto">
-      {/* 6-step progress bar */}
-      <div className="mb-4 bg-ink-2/60 border border-bone/15 p-2 rounded-sm">
-        <StepTrack currentStep={currentStep} />
+      <div className="mb-4">
+        <PhaseTracker checkedIn={checkedIn} phase2Done={phase2Done} />
       </div>
 
       {/* Main Gig Ticket Card */}
@@ -170,14 +174,14 @@ export function DigitalPass({
           <div className="text-center my-6">
             <CornerBrackets bracketSize={20} color="#000000" padding={12} className="inline-block">
               <div className="bg-bone text-ink p-4 rounded-xs inline-flex flex-col items-center shadow-md">
-                <QrCode value={submitUrl} size={168} />
+                <QrCode value={passUrl} size={168} />
                 <span className="text-[10px] font-mono font-bold tracking-widest text-ink mt-2">
                   PASS CODE: {passCode}
                 </span>
               </div>
             </CornerBrackets>
             <p className="text-[11px] font-[family-name:var(--font-body)] text-bone/50 mt-2">
-              Scan with phone camera or tap button below to unlock submission
+              {checkedIn ? "You're checked in. Phase 2 is open below." : "Show this QR at the Wild Hai Bro stall to check in."}
             </p>
           </div>
         </div>
@@ -199,7 +203,7 @@ export function DigitalPass({
           <BarcodeSticker label="VALID ENTRY" className="text-bone/50" />
           <div className="text-right">
             <span className="text-[9px] font-[family-name:var(--font-label)] text-bone/40 uppercase block">
-              PRODUCT RESERVED
+              YOUR VIBE
             </span>
             <span className="text-xs font-[family-name:var(--font-label)] text-bone font-bold block">
               {fragrance}
@@ -210,12 +214,18 @@ export function DigitalPass({
 
       {/* Tap-to-open button (UX rule: cannot scan QR on own screen) */}
       <div className="mt-5 space-y-2">
-        <a
-          href={`/s/${token}`}
-          className="w-full bg-wild-orange text-ink font-[family-name:var(--font-label)] font-bold py-3.5 px-4 text-center block uppercase text-xs tracking-wider clip-chamfer-sm hover:brightness-110 shadow-[3px_3px_0px_#000] min-h-[44px]"
-        >
-          OPEN MY SUBMISSION LINK ↗
-        </a>
+        {checkedIn ? (
+          <a
+            href={`/s/${token}`}
+            className="w-full bg-wild-orange text-ink font-[family-name:var(--font-label)] font-bold py-3.5 px-4 text-center block uppercase text-xs tracking-wider clip-chamfer-sm hover:brightness-110 shadow-[3px_3px_0px_#000] min-h-[44px]"
+          >
+            {phase2Done ? "VIEW MY FREE SAMPLE CODE ↗" : "START PHASE 2 ↗"}
+          </a>
+        ) : (
+          <div className="w-full border border-dashed border-bone/30 text-bone/60 font-[family-name:var(--font-label)] font-bold py-3.5 px-4 text-center uppercase text-xs tracking-wider flex items-center justify-center gap-2 min-h-[44px]">
+            <Lock className="w-3.5 h-3.5" /> PHASE 2 UNLOCKS AFTER CHECK-IN
+          </div>
+        )}
         <div className="flex gap-2">
           <button
             onClick={sharePass}

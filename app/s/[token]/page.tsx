@@ -1,66 +1,90 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SubmissionForm } from "@/components/forms/SubmissionForm";
-import { StepTrack } from "@/components/brand/StepTrack";
-import { getAdminClient } from "@/lib/supabase-admin";
-import { kolkataColleges } from "@/config/event";
+import { ClaimFlow } from "@/components/phase2/ClaimFlow";
+import { PhaseNotice } from "@/components/phase2/PhaseNotice";
+import { PhaseTracker } from "@/components/phase2/PhaseTracker";
+import { loadParticipantState } from "@/lib/participant-state";
+import { formatCollegeDate, formatDateTime } from "@/lib/colleges";
+import { phase2ClosesAt } from "@/lib/phase";
 
+export const dynamic = "force-dynamic";
 
-export default async function SubmissionRoute({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
+export default async function Phase2Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  const state = await loadParticipantState(token);
+  if (!state) notFound();
 
-  let participant: any = null;
-  if (token && token.length <= 64) {
-    const { data } = await getAdminClient()
-      .from("participants")
-      .select("full_name, pass_code, college_id, college_other, generated_rap_name, fragrance_preference")
-      .eq("pass_token", token)
-      .maybeSingle();
-    participant = data;
+  const { participant, college, submission, claim, phase } = state;
+  const collegeName = college?.name || participant.college_other || "your campus";
+  const rapName = participant.generated_rap_name || "MC HYDRA";
+  const firstName = participant.full_name.split(" ")[0] || participant.full_name;
+
+  let content: React.ReactNode;
+  switch (phase) {
+    case "phase1":
+      content = (
+        <PhaseNotice
+          kind="locked"
+          token={token}
+          title="PHASE 2 IS LOCKED"
+          body={
+            college
+              ? `Phase 2 unlocks once you're scanned in at ${college.name} on ${formatCollegeDate(college)}. Show the QR on your pass at the Wild Hai Bro stall.`
+              : "Phase 2 unlocks once you're scanned in at the event. Show the QR on your pass at the Wild Hai Bro stall."
+          }
+        />
+      );
+      break;
+    case "closed":
+      content = (
+        <PhaseNotice
+          kind="closed"
+          token={token}
+          title="PHASE 2 HAS CLOSED"
+          body={
+            college
+              ? `Phase 2 for ${college.name} closed at ${formatDateTime(phase2ClosesAt(college).toISOString())}. Thanks for pulling up!`
+              : "Phase 2 is closed for your pass. Please speak to the Wild Hai Bro team."
+          }
+        />
+      );
+      break;
+    case "story":
+      content = (
+        <>
+          {submission?.status === "rejected" && (
+            <p className="mb-4 p-3 border border-logo-red/50 bg-logo-red/10 text-sm text-bone font-[family-name:var(--font-body)]">
+              Our team couldn&apos;t verify your last story. Please post again with <strong>@wildhaibro</strong> clearly tagged and re-upload.
+            </p>
+          )}
+          <SubmissionForm participantName={participant.full_name} rapName={rapName} collegeName={collegeName} isDemo={false} token={token} />
+        </>
+      );
+      break;
+    case "pick":
+    case "claimed":
+      content = (
+        <ClaimFlow
+          token={token}
+          firstName={firstName}
+          initialClaim={claim ? { claim_code: claim.claim_code, variant: claim.variant, redeemed_at: claim.redeemed_at, voided_at: claim.voided_at } : null}
+        />
+      );
+      break;
   }
-  if (!participant) notFound();
-
-  const matchingCollege = participant?.college_id 
-    ? kolkataColleges.find((c) => c.id === participant.college_id) 
-    : null;
-
-  const collegeName = matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
-  const fullName = participant.full_name;
-  const rapName = participant?.generated_rap_name || "MC HYDRA";
 
   return (
     <div className="min-h-screen bg-ink text-bone py-10 px-4">
-      {/* Top Header */}
-      <div className="max-w-3xl mx-auto mb-6 flex justify-between items-center border-b border-bone/15 pb-4">
-        <Link
-          href="/"
-          className="text-xs font-[family-name:var(--font-label)] text-wild-orange hover:underline font-bold"
-        >
-          ← BACK TO MICROSITE
+      <div className="max-w-3xl mx-auto mb-6 flex justify-between items-center border-b border-bone/15 pb-4 gap-3">
+        <Link href={`/pass/${token}`} className="text-xs font-[family-name:var(--font-label)] text-wild-orange hover:underline font-bold">
+          ← MY PASS
         </Link>
-        <span className="text-xs font-[family-name:var(--font-label)] text-bone/50 uppercase">
-          STAGE 4-5 • SCAN &amp; SUBMISSION
-        </span>
+        <span className="text-xs font-[family-name:var(--font-label)] text-bone/50 uppercase text-right">{collegeName}</span>
       </div>
-
-      <div className="max-w-3xl mx-auto mb-6">
-        {/* Step Track */}
-        <div className="bg-ink-2/70 border border-bone/15 p-2 rounded-sm mb-6">
-          <StepTrack currentStep={4} />
-        </div>
-
-        {/* Submission Form */}
-        <SubmissionForm
-          participantName={fullName}
-          rapName={rapName}
-          collegeName={collegeName}
-          isDemo={false}
-          token={token}
-        />
+      <div className="max-w-3xl mx-auto space-y-6">
+        <PhaseTracker checkedIn={!!participant.checked_in_at} phase2Done={phase === "claimed"} />
+        {content}
       </div>
     </div>
   );

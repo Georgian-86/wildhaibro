@@ -1,8 +1,11 @@
 import { DigitalPass } from "@/components/pass/DigitalPass";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAdminClient } from "@/lib/supabase-admin";
-import { kolkataColleges } from "@/config/event";
+import { loadParticipantState } from "@/lib/participant-state";
+import { formatCollegeDate } from "@/lib/colleges";
+import { appBaseUrl } from "@/lib/app-url";
+
+export const dynamic = "force-dynamic";
 
 
 export default async function PassPage({
@@ -12,27 +15,13 @@ export default async function PassPage({
 }) {
   const { token } = await params;
 
-  // Fetch participant from Supabase if token exists
-  let participant: any = null;
-  if (token && token.length <= 64) {
-    const { data } = await getAdminClient()
-      .from("participants")
-      .select("full_name, pass_code, college_id, college_other, generated_rap_name, fragrance_preference")
-      .eq("pass_token", token)
-      .maybeSingle();
-    participant = data;
-  }
-  if (!participant) notFound();
+  const state = await loadParticipantState(token);
+  if (!state) notFound();
+  const { participant, college, phase } = state;
 
-  const matchingCollege = participant?.college_id 
-    ? kolkataColleges.find((c) => c.id === participant.college_id) 
-    : null;
-
-  const collegeName = matchingCollege?.collegeName || participant?.college_other || "Jadavpur University";
-  const venue = matchingCollege?.venue || "Main Auditorium Grounds";
-  const dateStr = matchingCollege 
-    ? "Fri, 15 Jan • 10:00 AM - 6:00 PM"
-    : "Event Day • 10:00 AM";
+  const collegeName = college?.name || participant.college_other || "Campus to be assigned";
+  const venue = college?.venue || "Venue to be announced";
+  const dateStr = college ? formatCollegeDate(college) : "Date to be announced";
 
   const fullName = participant.full_name;
   const passCode = participant.pass_code;
@@ -51,7 +40,7 @@ export default async function PassPage({
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
           <span className="text-xs font-[family-name:var(--font-label)] text-bone/60 uppercase">
-            LIVE PASS TOKEN: {token}
+            {participant.checked_in_at ? "CHECKED IN" : "PASS ACTIVE"}
           </span>
         </div>
       </div>
@@ -67,7 +56,7 @@ export default async function PassPage({
               YOUR DIGITAL PASS
             </h1>
             <p className="font-[family-name:var(--font-body)] text-xs sm:text-sm text-bone/60 mt-1">
-              Screenshot this ticket or keep this link saved. Staff scan the QR at the gate.
+              Screenshot this ticket or keep this link saved. Staff scan the QR at the stall to check you in.
             </p>
           </div>
 
@@ -80,7 +69,11 @@ export default async function PassPage({
             venue={venue}
             dateStr={dateStr}
             fragrance={fragrance}
-            startsAt={matchingCollege?.startsAt.toISOString()}
+            startsAt={college?.startsAt}
+            endsAt={college?.endsAt}
+            checkedIn={!!participant.checked_in_at}
+            phase2Done={phase === "claimed"}
+            passUrl={`${appBaseUrl()}/pass/${token}`}
           />
         </div>
 

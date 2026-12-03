@@ -2,8 +2,9 @@
 
 import { TicketStubForm } from "@/components/forms/TicketStubForm";
 import { CrosshairMarker } from "@/components/brand/CrosshairMarker";
+import type { College } from "@/lib/college-format";
 
-export function RegistrationSection() {
+export function RegistrationSection({ colleges }: { colleges: College[] }) {
   return (
     <section id="register" className="py-12 md:py-16 px-4 bg-ink relative border-b border-bone/10">
       <CrosshairMarker className="absolute top-6 left-6 text-bone/20" size={24} />
@@ -24,7 +25,7 @@ export function RegistrationSection() {
 
         {/* Clean Registration Form without review headers */}
         <div className="mt-2">
-          <TicketStubForm isDemo={true} showReviewHeader={false} />
+          <TicketStubForm isDemo={true} showReviewHeader={false} colleges={colleges} />
         </div>
       </div>
     </section>
