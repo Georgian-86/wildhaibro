@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { sendGiftEmail } from "@/lib/phase-emails";
 import { getAdminClient } from "@/lib/supabase-admin";
 import { rateLimit } from "@/lib/rate-limit";
 import { eventConfig } from "@/config/event";
@@ -45,6 +46,8 @@ export async function POST(req: NextRequest) {
       .single();
     if (!error) {
       await db.from("submissions").update({ product_preference: variant }).eq("participant_id", state.participant.id);
+      const participantId = state.participant.id;
+      after(() => sendGiftEmail(participantId));
       return NextResponse.json({ claim: data });
     }
     if (error.code !== "23505") break;

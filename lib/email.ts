@@ -132,7 +132,7 @@ export async function sendPassEmail({
                 <tr>
                   <td align="center">
                     <a href="${passUrl}" target="_blank" style="display: block; background-color: #F0410C; color: #0F0E0C; font-weight: 900; font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; text-decoration: none; padding: 14px 28px; border-radius: 2px; text-align: center; box-shadow: 0 2px 8px rgba(240,65,12,0.4);">
-                      OPEN MY PASS ON MOBILE &rarr;
+                      OPEN MY PASS &rarr;
                     </a>
                   </td>
                 </tr>
