@@ -2,50 +2,50 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { copy } from "@/content/copy";
-import { FileText, QrCode, Mic2, ScanLine, Camera, Award } from "lucide-react";
+import { FileText, QrCode, ScanLine, Camera, Gift, Award } from "lucide-react";
 
 const steps = [
   {
     num: "01",
-    title: "PRE-BUZZ & REGISTER",
-    desc: "Fill the 60-second form on this page or at a campus booth. Pick your college.",
+    title: "REGISTER IN 60 SEC",
+    desc: "Fill the form on this page. Pick your college, or choose Other if yours isn't listed.",
     Icon: FileText,
     tag: "60 SEC",
   },
   {
     num: "02",
     title: "GET YOUR QR PASS",
-    desc: "Instant branded pass sent to your email with your unique token & calendar invite.",
+    desc: "Your pass opens instantly and lands in your email. One QR does everything, so keep it handy.",
     Icon: QrCode,
     tag: "INSTANT",
   },
   {
     num: "03",
-    title: "SHOW UP & POST STORIES",
-    desc: "Hit the fan games, roast rappers, test your knowledge. Post Instagram stories tagging @wildhaibro.",
-    Icon: Mic2,
+    title: "SHOW UP & GET SCANNED",
+    desc: "Come to the Wild Hai Bro stall on your campus date. Staff scan your pass and Phase 2 opens on your phone.",
+    Icon: ScanLine,
     tag: "EVENT DAY",
   },
   {
     num: "04",
-    title: "SCAN OR TAP YOUR QR",
-    desc: "Post-event submission window unlocks. Tap the link in your pass or scan the QR poster at your campus.",
-    Icon: ScanLine,
-    tag: "UNLOCKED",
-  },
-  {
-    num: "05",
-    title: "DROP YOUR SCREENSHOTS",
-    desc: "Upload 1-5 story screenshots and pick your favourite Wild Stone fragrance.",
+    title: "PLAY & POST YOUR STORY",
+    desc: "Hit the games, then post an Instagram story tagging @wildhaibro and upload 1-5 screenshots.",
     Icon: Camera,
     tag: "1-5 SHOTS",
   },
   {
+    num: "05",
+    title: "PICK YOUR WILD STONE",
+    desc: "Choose your favourite fragrance from the range. Your free gift unlocks right away.",
+    Icon: Gift,
+    tag: "UNLOCKED",
+  },
+  {
     num: "06",
-    title: "GET WILD CERTIFIED",
-    desc: "Receive your Wild Certified badge, download your personalized Rap Name Card, and win perfumes.",
+    title: "COLLECT YOUR FREE SAMPLE",
+    desc: "Show the same pass QR at the sample counter and walk away with your Wild Stone sample.",
     Icon: Award,
-    tag: "REWARD",
+    tag: "FREE GIFT",
   },
 ];
 
@@ -68,7 +68,7 @@ export function HowItWorks() {
             {copy.howItWorks.title}
           </motion.h2>
           <p className="font-[family-name:var(--font-body)] text-bone/60 text-sm md:text-base mt-2 max-w-lg mx-auto">
-            From online hype to campus cypher to perfume rewards — clean, fast, no confusion.
+            Register, get scanned, post your story, collect your free sample. All on the same day.
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export function HowItWorks() {
                 {/* Bottom track indicator */}
                 <div className="mt-4 pt-2.5 border-t border-bone/10 flex items-center justify-between text-[10px] font-[family-name:var(--font-label)] text-bone/40">
                   <span>STAGE {i + 1} OF 6</span>
-                  <span className="text-wild-orange group-hover:translate-x-1 transition-transform">NEXT STOP ➔</span>
+                  <span className="text-wild-orange group-hover:translate-x-1 transition-transform">{i < steps.length - 1 ? "NEXT STOP ➔" : "DONE ✓"}</span>
                 </div>
               </motion.div>
             ))}

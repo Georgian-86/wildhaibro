@@ -92,18 +92,18 @@ export const copy = {
     title: "HOW IT WORKS",
     steps: [
       { number: 1, label: "Register", desc: "Drop your details, takes 60 seconds" },
-      { number: 2, label: "Get your QR pass", desc: "Check your email, save the pass" },
-      { number: 3, label: "Show up and post", desc: "Play the games, post stories tagging @wildhaibro" },
-      { number: 4, label: "Scan your QR", desc: "Open your pass link after the event" },
-      { number: 5, label: "Drop your screenshots", desc: "Upload your story screenshots" },
-      { number: 6, label: "You're in", desc: "Wild certified. Winners announced soon" },
+      { number: 2, label: "Get your QR pass", desc: "Opens instantly and arrives in your email" },
+      { number: 3, label: "Get scanned", desc: "Staff scan your pass at the stall" },
+      { number: 4, label: "Post your story", desc: "Tag @wildhaibro, upload 1-5 screenshots" },
+      { number: 5, label: "Pick your Wild Stone", desc: "Your free gift unlocks" },
+      { number: 6, label: "Collect your sample", desc: "Show the same pass QR at the counter" },
     ],
   },
   prizes: {
     title: "WHAT YOU WIN",
     gameWinners: "Win any game, win a Wild Stone perfume. Simple.",
     rapNameCard:
-      "Every participant gets a Rap Name Card with a Wild Stone coupon. Post it, flex it.",
+      "Every checked-in student gets a free Wild Stone sample, plus a rap name on their pass.",
     mockRapName: "MC HYDRA",
   },
   fragrances: [
@@ -146,27 +146,31 @@ export const copy = {
   faq: [
     {
       q: "Who can join?",
-      a: "Any college student aged 18+ studying at one of the 10 Kolkata campuses.",
+      a: "Any college student aged 18+. Pick your campus from the list, or choose Other and walk in at any Wild Hai Bro tour stop.",
     },
     {
       q: "Is it free?",
-      a: "100%. Free entry, free games, free vibes.",
+      a: "100%. Free entry, free games, and every checked-in student who finishes Phase 2 gets a free Wild Stone sample.",
     },
     {
       q: "What if I lose my pass?",
-      a: "No stress. Go to the submission page and recover your pass with your email and a one-time code.",
+      a: "No stress. Tap My pass at the top of this page, or use Find my pass with the mobile number and email you registered with.",
+    },
+    {
+      q: "Do I need to create an account?",
+      a: "No. Your pass link is your ID. Keep it open at the stall: once you're scanned, Phase 2 opens on your phone automatically.",
     },
     {
       q: "What counts as a valid story?",
-      a: "An Instagram story posted during the event that tags @wildhaibro. Screenshot it before it disappears.",
+      a: "An Instagram story posted at the event that tags @wildhaibro. Screenshot it and upload 1-5 screenshots in Phase 2.",
     },
     {
-      q: "When do I submit my screenshots?",
-      a: "After the event ends, you'll get an email with the submission link. The window stays open for a few days.",
+      q: "When do I do Phase 2?",
+      a: "Right at the event, after you're scanned in. It stays open until shortly after your campus event ends, so don't wait.",
     },
     {
-      q: "When are winners announced?",
-      a: "After all 10 colleges are done. Follow @wildhaibro for updates.",
+      q: "How do I collect my free sample?",
+      a: "After you pick your Wild Stone, show the same pass QR at the sample counter. One sample per student.",
     },
   ],
   wall: {
@@ -220,10 +224,10 @@ export const copy = {
   steps: [
     "Register",
     "Pass",
-    "Event",
     "Scan",
-    "Submit",
-    "Done",
+    "Story",
+    "Pick",
+    "Sample",
   ] as const,
 } as const;
 
