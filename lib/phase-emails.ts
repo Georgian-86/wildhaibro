@@ -1,9 +1,7 @@
-import QRCode from "qrcode";
 import { getAdminClient } from "@/lib/supabase-admin";
 import { getCollege, formatDateTime } from "@/lib/colleges";
 import { phase2ClosesAt } from "@/lib/phase";
 import { appBaseUrl } from "@/lib/app-url";
-import { giftQrPayload } from "@/lib/codes";
 import { eventConfig } from "@/config/event";
 
 /**
@@ -103,37 +101,29 @@ export function checkInEmailHtml(d: { fullName: string; phase2Url: string; colle
   return shell("Phase 2 is open. Two quick steps to your free Wild Stone sample.", body);
 }
 
-export function giftEmailHtml(d: { fullName: string; giftUrl: string; claimCode: string; variant: string }) {
-  const claim = { claim_code: d.claimCode, variant: d.variant };
+export function giftEmailHtml(d: { fullName: string; passUrl: string; claimCode: string; variant: string }) {
   const firstName = esc(d.fullName.split(" ")[0] || "there");
-  const giftUrl = d.giftUrl;
-  const product = eventConfig.products.find((x) => x.id === claim.variant);
-  const variantName = esc(product?.name || claim.variant);
+  const product = eventConfig.products.find((x) => x.id === d.variant);
+  const variantName = esc(product?.name || d.variant);
   const color = product?.color || ORANGE;
-  const bottle = BOTTLE_IMG[claim.variant];
+  const bottle = BOTTLE_IMG[d.variant];
 
   const body = `
-    <p style="margin:0 0 6px 0;color:${ORANGE};font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">&#127873; FREE SAMPLE UNLOCKED</p>
-    <h1 class="em-h1" style="margin:0 0 14px 0;color:${BONE};font-size:24px;font-weight:900;text-transform:uppercase;line-height:1.15;">RESPECT, ${firstName}. WILD STONE ${variantName.toUpperCase()} IS YOURS.</h1>
-    <p style="margin:0 0 20px 0;color:${MUTED};font-size:14px;line-height:1.5;">Show this QR at the Wild Hai Bro sample counter. Staff scan it once and hand over your free sample.</p>
-    <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin:0 0 20px 0;border:2px solid ${color};border-radius:4px;"><tr>
+    <img src="${IMG_BASE}/email/gift-unlocked.gif" width="492" alt="Free gift unlocked" style="display:block;width:100%;max-width:492px;height:auto;margin:0 0 20px 0;border-radius:2px;">
+    <h1 class="em-h1" style="margin:0 0 12px 0;color:${BONE};font-size:24px;font-weight:900;text-transform:uppercase;line-height:1.15;">RESPECT, ${firstName}. WILD STONE ${variantName.toUpperCase()} IS YOURS.</h1>
+    <p style="margin:0 0 20px 0;color:${MUTED};font-size:14px;line-height:1.5;">Your free sample is unlocked. Walk up to the Wild Hai Bro sample counter and show <strong style="color:${BONE};">the same pass QR</strong> you used at entry. Staff scan it once and hand it over.</p>
+    <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin:0 0 22px 0;border:2px solid ${color};border-radius:4px;"><tr>
       ${bottle ? `<td width="38%" style="padding:12px;vertical-align:middle;"><img src="${IMG_BASE}/campaign/${bottle}" width="160" alt="Wild Stone ${variantName}" style="display:block;width:100%;max-width:160px;height:auto;border-radius:2px;"></td>` : ""}
       <td style="padding:12px;vertical-align:middle;">
         <p style="margin:0;color:#737069;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">Your pick</p>
         <p style="margin:2px 0 10px 0;color:${BONE};font-size:20px;font-weight:900;text-transform:uppercase;">${variantName}</p>
-        <p style="margin:0;color:#737069;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">Gift code</p>
-        <p style="margin:2px 0 0 0;color:${ORANGE};font-size:20px;font-weight:900;font-family:monospace;letter-spacing:2px;">${esc(claim.claim_code)}</p>
+        <p style="margin:0;color:#737069;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">Status</p>
+        <p style="margin:2px 0 0 0;color:${ORANGE};font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:1px;">&#127873; Ready to collect</p>
       </td>
     </tr></table>
-    <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin:0 0 20px 0;"><tr>
-      <td align="center" style="background-color:${BONE};padding:16px;border-radius:4px;">
-        <img src="cid:gift-qr" width="220" height="220" alt="Your free sample QR code" style="display:block;width:220px;height:220px;margin:0 auto;">
-        <div style="margin-top:8px;color:${INK};font-family:monospace;font-size:12px;font-weight:700;letter-spacing:2px;">SHOW AT THE SAMPLE COUNTER &bull; ${esc(claim.claim_code)}</div>
-      </td>
-    </tr></table>
-    ${button(giftUrl, "OPEN MY GIFT &rarr;")}
-    <p style="margin:0;color:#737069;font-size:12px;text-align:center;">One sample per person. This code works once.</p>`;
-  return shell(`Your gift code ${claim.claim_code}. Show the QR at the sample counter.`, body);
+    ${button(d.passUrl, "OPEN MY PASS &rarr;")}
+    <p style="margin:0;color:#737069;font-size:12px;text-align:center;">One sample per person &bull; Ref ${esc(d.claimCode)}</p>`;
+  return shell(`Wild Stone ${product?.name || d.variant} is yours. Show your pass QR at the sample counter.`, body);
 }
 
 async function loadParticipant(participantId: string) {
@@ -163,7 +153,7 @@ export async function sendCheckInEmail(participantId: string) {
   }
 }
 
-/** Sent when the student picks their variant: the gift QR to show at the sample counter. */
+/** Sent when the student picks their variant. No extra QR: the pass QR is scanned at the counter. */
 export async function sendGiftEmail(participantId: string) {
   try {
     const p = await loadParticipant(participantId);
@@ -176,11 +166,8 @@ export async function sendGiftEmail(participantId: string) {
     if (!claim || claim.voided_at || claim.redeemed_at) return;
 
     const product = eventConfig.products.find((x) => x.id === claim.variant);
-    const qr = await QRCode.toBuffer(giftQrPayload(claim.claim_code), { type: "png", width: 440, margin: 2, errorCorrectionLevel: "M" });
-    const html = giftEmailHtml({ fullName: p.full_name || "", giftUrl: `${appBaseUrl()}/s/${p.pass_token}`, claimCode: claim.claim_code, variant: claim.variant });
-    await send(p.email, `Free sample unlocked: Wild Stone ${product?.name || claim.variant} 🎁 [${claim.claim_code}]`, html, [
-      { filename: "gift-qr.png", content: qr.toString("base64"), content_id: "gift-qr" },
-    ]);
+    const html = giftEmailHtml({ fullName: p.full_name || "", passUrl: `${appBaseUrl()}/pass/${p.pass_token}`, claimCode: claim.claim_code, variant: claim.variant });
+    await send(p.email, `🎁 Free gift unlocked: Wild Stone ${product?.name || claim.variant}`, html);
   } catch (e) {
     console.error("sendGiftEmail failed:", e);
   }

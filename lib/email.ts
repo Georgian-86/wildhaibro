@@ -34,8 +34,8 @@ export async function sendPassEmail({
 
   const collegeObj = await getCollege(collegeId).catch(() => null);
   const collegeName = collegeObj?.name || collegeOther || "Kolkata Campus";
-  const venue = collegeObj?.venue || "Venue to be announced";
-  const eventDate = collegeObj ? formatCollegeDate(collegeObj) : "Date to be announced";
+  const venue = collegeObj?.venue || (collegeOther ? "Any Wild Hai Bro tour stop" : "Venue to be announced");
+  const eventDate = collegeObj ? formatCollegeDate(collegeObj) : collegeOther ? "Walk in on any tour date" : "Date to be announced";
 
   const emailHtml = `
 <!DOCTYPE html>

@@ -1,6 +1,7 @@
 import { getAdminClient } from "@/lib/supabase-admin";
 import { parseScan } from "@/lib/scan-payload";
-import { getCollege } from "@/lib/colleges";
+import { getCollege, getColleges } from "@/lib/colleges";
+import { getEventStatus } from "@/lib/college-format";
 import { logEvent } from "@/lib/admin-auth";
 
 export type ScanResult = {
@@ -44,12 +45,29 @@ export async function checkIn(raw: string, actor: string, lockCollegeId?: string
   if (ambiguous) return { result: "not_found", message: "Pass code matches more than one student. Scan the QR instead." };
   if (!p) return { result: "not_found", message: "No pass found for this code." };
 
-  const participant = await describe(p);
-  const collegeMismatch = !!lockCollegeId && p.college_id !== lockCollegeId;
   const db = getAdminClient();
+  // "Other" students (no tour college) are attached to the stop they walk in at, so their
+  // Phase 2 window follows that event. Staff's locked college wins; else the one live now.
+  let assignCollegeId: string | null = null;
+  if (!p.college_id && !p.checked_in_at) {
+    if (lockCollegeId) assignCollegeId = lockCollegeId;
+    else {
+      const live = (await getColleges({ fresh: true })).filter((c) => c.isActive && getEventStatus(c) === "live");
+      if (live.length === 1) assignCollegeId = live[0].id;
+    }
+    if (!assignCollegeId) {
+      return {
+        result: "not_found",
+        message: "This student picked “Other” college. Lock the scanner to today's college, then scan again.",
+        participant: await describe(p),
+      };
+    }
+  }
+  const participant = await describe(assignCollegeId ? { ...p, college_id: assignCollegeId } : p);
+  const collegeMismatch = !assignCollegeId && !!lockCollegeId && p.college_id !== lockCollegeId;
   const { data: updated } = await db
     .from("participants")
-    .update({ checked_in_at: new Date().toISOString(), checked_in_by: actor })
+    .update({ checked_in_at: new Date().toISOString(), checked_in_by: actor, ...(assignCollegeId ? { college_id: assignCollegeId } : {}) })
     .eq("id", p.id)
     .is("checked_in_at", null)
     .select("checked_in_at")
@@ -59,7 +77,7 @@ export async function checkIn(raw: string, actor: string, lockCollegeId?: string
     const { data: cur } = await db.from("participants").select("checked_in_at, checked_in_by").eq("id", p.id).single();
     return { result: "already", message: "Already checked in.", participant, at: cur?.checked_in_at, by: cur?.checked_in_by, collegeMismatch };
   }
-  await logEvent("check_in", actor, p.id, { collegeMismatch });
+  await logEvent("check_in", actor, p.id, { collegeMismatch, ...(assignCollegeId ? { walkIn: p.college_other } : {}) });
   return { result: "ok", message: "Checked in. Phase 2 unlocked.", participant, at: updated.checked_in_at, by: actor, collegeMismatch };
 }
 
@@ -81,18 +99,29 @@ export async function undoCheckIn(participantId: string, actor: string) {
 
 /** Gift counter scan. Only one concurrent request can flip redeemed_at from null. */
 export async function redeemGift(raw: string, actor: string, lockCollegeId?: string | null): Promise<ScanResult> {
-  const parsed = parseScan(raw);
-  if (parsed.kind === "pass-token" || parsed.kind === "pass-code")
-    return { result: "wrong_mode", message: "That's an entry pass, not a gift code. Ask the student to open their Phase 2 gift code." };
-  if (parsed.kind !== "gift") return { result: "unknown", message: "Not a Wild Hai Bro gift code." };
+  // One QR per student: the counter scans the same pass QR used at the gate.
+  // A typed gift code still works as a fallback.
+  const { parsed, p: holder, ambiguous } = await findParticipantFromScan(raw);
+  if (parsed.kind === "unknown") return { result: "unknown", message: "Not a Wild Hai Bro pass." };
+  if (ambiguous) return { result: "not_found", message: "Pass code matches more than one student. Scan the QR instead." };
 
   const db = getAdminClient();
-  const { data: claim } = await db
-    .from("gift_claims")
-    .select("id, participant_id, claim_code, variant, redeemed_at, redeemed_by, voided_at")
-    .eq("claim_code", parsed.code)
-    .maybeSingle();
-  if (!claim) return { result: "not_found", message: "No gift code found." };
+  const CLAIM_COLS = "id, participant_id, claim_code, variant, redeemed_at, redeemed_by, voided_at";
+  let claim;
+  if (parsed.kind === "gift") {
+    claim = (await db.from("gift_claims").select(CLAIM_COLS).eq("claim_code", parsed.code).maybeSingle()).data;
+    if (!claim) return { result: "not_found", message: "No gift code found." };
+  } else {
+    if (!holder) return { result: "not_found", message: "No pass found for this code." };
+    claim = (await db.from("gift_claims").select(CLAIM_COLS).eq("participant_id", holder.id).maybeSingle()).data;
+    if (!claim) {
+      const participant = await describe(holder);
+      const msg = holder.checked_in_at
+        ? "No free sample unlocked yet. They need to finish Phase 2 (story + pick a variant) on their phone."
+        : "Not checked in yet. Scan them in Attendance mode first.";
+      return { result: "not_found", message: msg, participant };
+    }
+  }
 
   const { data: p } = await db.from("participants").select(P_COLS).eq("id", claim.participant_id).single();
   const participant = await describe(p);

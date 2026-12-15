@@ -69,7 +69,7 @@ export function StudentsTable({
                 {c.name}
               </option>
             ))}
-            <option value="unassigned">Unassigned</option>
+            <option value="unassigned">Other college (not checked in)</option>
           </select>
         </label>
         <label>

@@ -220,7 +220,7 @@ export function ScannerPanel({ colleges, initialMode }: { colleges: College[]; i
                 className="admin-input !pl-[38px] uppercase"
                 value={manual}
                 onChange={(e) => setManual(e.target.value)}
-                placeholder={mode === "attendance" ? "Pass code, e.g. WILD-7K2M" : "Gift code, e.g. GIFT-7KQ2MX"}
+                placeholder={mode === "attendance" ? "Pass code, e.g. WILD-7K2M" : "Pass code (WILD-7K2M) or gift code"}
                 autoCapitalize="characters"
                 autoComplete="off"
               />
@@ -274,7 +274,7 @@ export function ScannerPanel({ colleges, initialMode }: { colleges: College[]; i
             <div className="admin-card p-4 text-sm text-bone/60">
               {mode === "attendance"
                 ? "Scan the student's pass QR (or type their WILD- pass code). A successful scan unlocks Phase 2 on their phone."
-                : "Scan the student's gift QR from their Phase 2 screen (or type the GIFT- code). Each code works once."}
+                : "Scan the student's pass QR (the same one used at entry) or type their WILD- / GIFT- code. One sample per student."}
             </div>
           )}
         </div>

@@ -84,6 +84,7 @@ export function StudentDrawer({ id, colleges, onClose, onChanged }: { id: string
               <Row k="Email" v={p.email} />
               <Row k="Phone" v={p.phone || "—"} />
               <Row k="College" v={college?.name || p.collegeOther || "Unassigned"} />
+              {college && p.collegeOther && <Row k="Own college" v={`${p.collegeOther} (walk-in)`} />}
               <Row k="Year" v={p.year || "—"} />
               <Row k="Instagram" v={p.instagram ? `@${p.instagram}` : "—"} />
               <Row k="Pass code" v={<span className="font-mono">{p.passCode}</span>} />
