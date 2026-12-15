@@ -20,6 +20,7 @@ type DigitalPassProps = {
   startsAt?: string;
   endsAt?: string;
   checkedIn?: boolean;
+  giftCollected?: boolean;
   phase2Done?: boolean;
   passUrl?: string;
 };
@@ -36,6 +37,7 @@ export function DigitalPass({
   startsAt,
   endsAt,
   checkedIn = false,
+  giftCollected = false,
   phase2Done = false,
   passUrl: passUrlProp,
 }: DigitalPassProps) {
@@ -181,7 +183,13 @@ export function DigitalPass({
               </div>
             </CornerBrackets>
             <p className="text-[11px] font-[family-name:var(--font-body)] text-bone/50 mt-2">
-              {checkedIn ? "You're checked in. Phase 2 is open below." : "Show this QR at the Wild Hai Bro stall to check in."}
+              {giftCollected
+                ? "Free sample collected. Thanks for pulling up!"
+                : phase2Done
+                ? "Free gift unlocked! Show this QR at the sample counter."
+                : checkedIn
+                  ? "You're checked in. Phase 2 is open below."
+                  : "Show this QR at the stall. Keep this page open: Phase 2 opens here the moment you’re scanned."}
             </p>
           </div>
         </div>
@@ -219,7 +227,7 @@ export function DigitalPass({
             href={`/s/${token}`}
             className="w-full bg-wild-orange text-ink font-[family-name:var(--font-label)] font-bold py-3.5 px-4 text-center block uppercase text-xs tracking-wider clip-chamfer-sm hover:brightness-110 shadow-[3px_3px_0px_#000] min-h-[44px]"
           >
-            {phase2Done ? "VIEW MY FREE SAMPLE CODE ↗" : "START PHASE 2 ↗"}
+            {phase2Done ? "VIEW MY FREE GIFT ↗" : "START PHASE 2 ↗"}
           </a>
         ) : (
           <div className="w-full border border-dashed border-bone/30 text-bone/60 font-[family-name:var(--font-label)] font-bold py-3.5 px-4 text-center uppercase text-xs tracking-wider flex items-center justify-center gap-2 min-h-[44px]">

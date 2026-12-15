@@ -67,15 +67,15 @@ export function Prizes() {
               <div>
                 <Ticket className="w-8 h-8 text-wild-orange mb-3" strokeWidth={2.5} />
                 <h3 className="font-[family-name:var(--font-display)] text-xl md:text-2xl text-ink uppercase tracking-wider mb-2 font-black">
-                  EVERY REGISTRANT GETS A PASS &amp; CARD
+                  EVERY STUDENT GETS A FREE SAMPLE
                 </h3>
                 <p className="font-[family-name:var(--font-body)] text-sm md:text-base text-ink font-medium leading-relaxed">
-                  Lock in guaranteed entry with your QR pass, plus download your personalized 9:16 Rap Name Card with a special Wild Stone promotional perk.
+                  Get scanned in, post your story tagging @wildhaibro, pick your favourite Wild Stone and collect a free sample at the counter. Plus your own rap name on your pass.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-ink/20 flex justify-between items-center text-xs font-[family-name:var(--font-label)] text-ink font-black">
-                <span>POST-EVENT STORY ASSET</span>
-                <span>STREET PROOF</span>
+                <span>ONE PER STUDENT</span>
+                <span>#WILDSAMPLE</span>
               </div>
             </ChamferedCard>
           </motion.div>
@@ -85,7 +85,7 @@ export function Prizes() {
         <div className="text-center mb-4">
           <div className="inline-flex items-center gap-2">
             <span className="font-[family-name:var(--font-label)] text-xs text-wild-orange uppercase tracking-[0.2em] font-bold">
-              STORY ASSET PREVIEW • 9:16 INSTAGRAM STORY FORMAT
+              YOUR RAP NAME • IT LANDS ON YOUR PASS
             </span>
             <span className="text-[10px] font-[family-name:var(--font-label)] bg-bone/10 text-bone/70 px-2 py-0.5 rounded-xs">
               PREVIEW

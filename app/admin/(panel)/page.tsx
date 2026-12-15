@@ -100,7 +100,7 @@ export default async function Dashboard() {
             {unassigned && (
               <li className="px-4 py-3 text-sm">
                 <Link href="/admin/students?college=unassigned" className="font-semibold text-bone hover:text-wild-orange">
-                  Unassigned (legacy “Other”)
+                  Other college (walk-ins not checked in yet)
                 </Link>
                 <div className="text-xs text-bone/50">
                   {unassigned.registered} reg · {unassigned.checked_in} in · {unassigned.redeemed} samples
@@ -155,7 +155,7 @@ export default async function Dashboard() {
                 <tr className="border-t border-bone/10">
                   <td className="px-4 py-2.5">
                     <Link href="/admin/students?college=unassigned" className="font-semibold text-bone hover:text-wild-orange">
-                      Unassigned (legacy “Other”)
+                      Other college (walk-ins not checked in yet)
                     </Link>
                   </td>
                   <td className="px-2 py-2.5 text-right tabular-nums">{unassigned.registered}</td>

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "crypto";
 import { getAdminClient } from "@/lib/supabase-admin";
 import { rateLimit } from "@/lib/rate-limit";
-import { registrationSchema } from "@/components/forms/shared/schema";
+import { registrationSchema, OTHER_COLLEGE } from "@/components/forms/shared/schema";
 import { sendPassEmail } from "@/lib/email";
 import { getCollege } from "@/lib/colleges";
 
@@ -45,18 +45,22 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
-    const college = await getCollege(data.collegeId);
-    if (!college || !college.isActive) {
-      return NextResponse.json({ error: "Please pick your college from the list." }, { status: 400 });
+    // "Other": the student's college isn't on the tour list. They walk in at any stop;
+    // check-in assigns them to that stop so Phase 2 timing works.
+    const isOther = data.collegeId === OTHER_COLLEGE;
+    let collegeIdVal: string | null = null;
+    const collegeOtherVal = isOther ? (data.collegeOther || "").replace(/\s+/g, " ").trim() : null;
+    if (!isOther) {
+      const college = await getCollege(data.collegeId);
+      if (!college || !college.isActive) {
+        return NextResponse.json({ error: "Please pick your college from the list." }, { status: 400 });
+      }
+      collegeIdVal = college.id;
     }
-    const collegeIdVal = college.id;
 
     // Check for existing participant with same email and college
-    const { data: existing } = await supabase
-      .from("participants")
-      .select("pass_token, pass_code")
-      .eq("email", data.email)
-      .eq("college_id", collegeIdVal)
+    const existingQuery = supabase.from("participants").select("pass_token, pass_code").eq("email", data.email);
+    const { data: existing } = await (collegeIdVal ? existingQuery.eq("college_id", collegeIdVal) : existingQuery.is("college_id", null))
       .limit(1)
       .maybeSingle();
 
@@ -102,7 +106,7 @@ export async function POST(req: NextRequest) {
       email: data.email,
       phone: data.phone,
       college_id: collegeIdVal,
-      college_other: null,
+      college_other: collegeOtherVal,
       year_of_study: data.yearOfStudy,
       instagram_handle: data.instagramHandle,
       goat_rapper: data.goatRapper || null,

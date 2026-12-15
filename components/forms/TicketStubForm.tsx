@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { registrationSchema, checkEmailTypo, RegistrationData } from "./shared/schema";
+import { savePassToken } from "@/lib/saved-pass";
+import { registrationSchema, checkEmailTypo, RegistrationData, OTHER_COLLEGE } from "./shared/schema";
 import type { College } from "@/lib/college-format";
 import { formatCollegeDay } from "@/lib/college-format";
 import { BarcodeSticker } from "@/components/brand/BarcodeSticker";
@@ -78,6 +79,7 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
         passToken: participant?.passToken || "wld_demo",
         passCode: participant?.passCode || "WILD-PASS",
       };
+      if (participant?.passToken) savePassToken(participant.passToken);
       setIssuedPass(passInfo);
       if (onSuccess) onSuccess(passInfo);
     } catch (err: unknown) {
@@ -98,13 +100,13 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
           PASS MIL GAYA!
         </span>
         <p className="font-[family-name:var(--font-body)] text-xs text-ink/70 mt-1">
-          Yo {issuedPass.fullName}, your pass for {selectedCollege?.name || "Kolkata"} is ready.
+          Yo {issuedPass.fullName}, your pass for {selectedCollege?.name || watch("collegeOther") || "Kolkata"} is ready.
         </p>
         <div className="my-4 p-3 bg-ink/5 border border-dashed border-ink/30 text-left text-xs space-y-1 font-[family-name:var(--font-body)]">
           <p><strong className="font-[family-name:var(--font-label)]">PASS CODE:</strong> <span className="font-mono font-bold text-wild-orange">{issuedPass.passCode || "WILD-882X"}</span></p>
           <p><strong className="font-[family-name:var(--font-label)]">EMAIL:</strong> {issuedPass.email}</p>
           <p><strong className="font-[family-name:var(--font-label)]">PHONE:</strong> +91 {issuedPass.phone}</p>
-          <p><strong className="font-[family-name:var(--font-label)]">VENUE:</strong> {selectedCollege?.venue || "Main Auditorium"}</p>
+          <p><strong className="font-[family-name:var(--font-label)]">VENUE:</strong> {selectedCollege?.venue || "Any Wild Hai Bro tour stop"}</p>
         </div>
         <a
           href={`/pass/${issuedPass.passToken || "demo-token"}`}
@@ -231,7 +233,8 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
                     {c.name} ({formatCollegeDay(c.startsAt)})
                   </option>
                 ))}
-                              </select>
+                <option value={OTHER_COLLEGE}>Other (my college isn&apos;t listed)</option>
+              </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-ink">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
@@ -240,6 +243,22 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
             </div>
             {errors.collegeId && (
               <p className="text-logo-red text-xs mt-1 font-medium">{errors.collegeId.message}</p>
+            )}
+            {selectedCollegeId === OTHER_COLLEGE && (
+              <div className="mt-2">
+                <input
+                  {...register("collegeOther")}
+                  type="text"
+                  autoComplete="organization"
+                  maxLength={120}
+                  placeholder="Type your college name *"
+                  className="w-full bg-white border border-ink/40 px-3 py-2.5 text-sm font-[family-name:var(--font-body)] text-ink focus:outline-none focus:border-wild-orange rounded-xs"
+                />
+                {errors.collegeOther && <p className="text-logo-red text-xs mt-1 font-medium">{errors.collegeOther.message}</p>}
+                <p className="text-[11px] text-ink/70 mt-1.5 font-[family-name:var(--font-body)]">
+                  No problem. Walk in at any Wild Hai Bro tour stop with your pass and get checked in there.
+                </p>
+              </div>
             )}
             {selectedCollege && (
               <div className="text-xs font-[family-name:var(--font-body)] text-ink mt-2 bg-bone border-l-4 border-wild-orange p-2.5 rounded-r-xs shadow-xs flex items-center justify-between">
@@ -352,6 +371,12 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
           >
             {isSubmitting ? "GENERATING PASS..." : "ISSUE MY CAMPUS PASS ↗"}
           </button>
+          <p className="text-center text-xs text-ink/70 font-[family-name:var(--font-body)]">
+            Already registered?{" "}
+            <a href="/find-pass" className="font-bold text-wild-orange underline underline-offset-2">
+              Find my pass
+            </a>
+          </p>
         </form>
       </div>
     </div>

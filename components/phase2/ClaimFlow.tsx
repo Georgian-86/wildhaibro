@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Gift, Check, Ban } from "lucide-react";
+import { Gift, Check, Ban, Ticket } from "lucide-react";
+import Link from "next/link";
 import { eventConfig } from "@/config/event";
-import { QrCode } from "@/components/pass/QrCode";
 import { CornerBrackets } from "@/components/brand/CornerBrackets";
 
 export type ClientClaim = {
@@ -37,7 +37,7 @@ export function ClaimFlow({ token, initialClaim, firstName }: { token: string; i
     router.refresh(); // updates the phase tracker above
   }, [router]);
 
-  if (claim && !revealing) return <ClaimCard claim={claim} />;
+  if (claim && !revealing) return <ClaimCard claim={claim} token={token} />;
   if (claim && revealing) return <RewardReveal claim={claim} firstName={firstName} onDone={finishReveal} />;
   return (
     <VariantPicker
@@ -196,11 +196,12 @@ function RewardReveal({ claim, firstName, onDone }: { claim: ClientClaim; firstN
   );
 }
 
-function ClaimCard({ claim }: { claim: ClientClaim }) {
+function ClaimCard({ claim, token }: { claim: ClientClaim; token: string }) {
   const router = useRouter();
+  const reduced = useReducedMotion();
   const p = product(claim.variant);
 
-  // Re-check status when the student comes back to the tab (e.g. after the counter scans it).
+  // Re-check status when the student comes back to the tab (e.g. after the counter scans their pass).
   useEffect(() => {
     const onVis = () => document.visibilityState === "visible" && router.refresh();
     document.addEventListener("visibilitychange", onVis);
@@ -211,38 +212,71 @@ function ClaimCard({ claim }: { claim: ClientClaim }) {
   const when = claim.redeemed_at
     ? new Date(claim.redeemed_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" })
     : "";
+  const live = status === "ready" && !reduced;
 
   return (
     <AnimatePresence>
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
         <CornerBrackets bracketSize={28} color="#F0410C" padding={12} className="w-full">
-          <div className="bg-ink-2 border-2 border-wild-orange p-6 sm:p-8 clip-chamfer text-center">
-            <span className="font-[family-name:var(--font-label)] text-xs text-wild-orange uppercase tracking-[0.3em] font-bold block mb-1">
-              YOUR FREE SAMPLE
-            </span>
-            <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl text-bone">WILD STONE {p.name.toUpperCase()}</h1>
-
+          <div className="relative overflow-hidden bg-ink-2 border-2 border-wild-orange p-5 sm:p-8 clip-chamfer text-center">
+            {/* Rotating light rays behind the bottle */}
             {status === "ready" && (
-              <p className="font-[family-name:var(--font-body)] text-sm text-bone/70 mt-2 mb-5">
-                Show this at the sample counter. Staff scan it once and hand over your sample.
-              </p>
+              <motion.div
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-[38%] w-[520px] h-[520px] -translate-x-1/2 -translate-y-1/2 opacity-40"
+                style={{ background: `repeating-conic-gradient(from 0deg, ${p.color}55 0deg 10deg, transparent 10deg 30deg)`, maskImage: "radial-gradient(circle, black 20%, transparent 65%)", WebkitMaskImage: "radial-gradient(circle, black 20%, transparent 65%)" }}
+                animate={live ? { rotate: 360 } : undefined}
+                transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+              />
             )}
-            {status === "redeemed" && (
-              <p className="inline-flex items-center gap-2 mt-3 mb-5 px-3 py-1.5 bg-green-500/15 border border-green-500/50 text-green-400 font-[family-name:var(--font-label)] text-xs font-bold uppercase">
-                <Check className="w-[16px] h-[16px]" /> Collected at {when}
-              </p>
-            )}
-            {status === "void" && (
-              <p className="inline-flex items-center gap-2 mt-3 mb-5 px-3 py-1.5 bg-logo-red/15 border border-logo-red/50 text-logo-red font-[family-name:var(--font-label)] text-xs font-bold uppercase">
-                <Ban className="w-[16px] h-[16px]" /> This code was voided. Please see the staff.
-              </p>
-            )}
+            <div className="relative">
+              <motion.span
+                className="inline-flex items-center gap-2 font-[family-name:var(--font-label)] text-xs text-wild-orange uppercase tracking-[0.3em] font-bold mb-2"
+                animate={live ? { opacity: [1, 0.55, 1] } : undefined}
+                transition={{ duration: 1.8, repeat: Infinity }}
+              >
+                <Gift className="w-[16px] h-[16px]" /> FREE GIFT UNLOCKED
+              </motion.span>
+              <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl text-bone leading-tight">WILD STONE {p.name.toUpperCase()}</h1>
 
-            <div className={`mx-auto w-fit p-3 bg-bone ${status !== "ready" ? "opacity-30 grayscale" : ""}`}>
-              <QrCode value={`WHB-GIFT:${claim.claim_code}`} size={180} />
+              <motion.div
+                className={`mx-auto mt-5 w-36 sm:w-44 ${status !== "ready" ? "opacity-40 grayscale" : ""}`}
+                animate={live ? { y: [0, -10, 0], rotate: [-2, 2, -2] } : undefined}
+                transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+              >
+                {BOTTLE_IMG[p.id] && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={BOTTLE_IMG[p.id]} alt={`Wild Stone ${p.name}`} className="w-full aspect-[3/4] object-cover border-2 shadow-[0_0_40px_rgba(240,65,12,0.45)]" style={{ borderColor: p.color }} />
+                )}
+              </motion.div>
+
+              {status === "ready" && (
+                <>
+                  <p className="font-[family-name:var(--font-body)] text-sm text-bone/80 mt-5 max-w-sm mx-auto">
+                    Head to the Wild Hai Bro sample counter and show <strong className="text-bone">your pass QR</strong>. Staff scan it once and hand over your sample.
+                  </p>
+                  <Link
+                    href={`/pass/${token}`}
+                    className="mt-5 inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 bg-wild-orange text-ink font-[family-name:var(--font-label)] font-bold text-sm uppercase tracking-wider clip-chamfer"
+                  >
+                    <Ticket className="w-[18px] h-[18px]" /> Show my pass QR
+                  </Link>
+                </>
+              )}
+              {status === "redeemed" && (
+                <p className="inline-flex items-center gap-2 mt-5 px-3 py-1.5 bg-green-500/15 border border-green-500/50 text-green-400 font-[family-name:var(--font-label)] text-xs font-bold uppercase">
+                  <Check className="w-[16px] h-[16px]" /> Collected at {when}. Enjoy!
+                </p>
+              )}
+              {status === "void" && (
+                <p className="inline-flex items-center gap-2 mt-5 px-3 py-1.5 bg-logo-red/15 border border-logo-red/50 text-logo-red font-[family-name:var(--font-label)] text-xs font-bold uppercase">
+                  <Ban className="w-[16px] h-[16px]" /> This gift was voided. Please see the staff.
+                </p>
+              )}
+              <p className="font-[family-name:var(--font-body)] text-[11px] text-bone/45 mt-4">
+                One sample per person · Ref <span className="font-mono select-all">{claim.claim_code}</span>
+              </p>
             </div>
-            <p className="mt-4 font-mono text-2xl sm:text-3xl tracking-[0.08em] whitespace-nowrap text-bone font-bold select-all">{claim.claim_code}</p>
-            <p className="font-[family-name:var(--font-body)] text-[11px] text-bone/50 mt-1">One sample per person. Code works once.</p>
           </div>
         </CornerBrackets>
       </motion.div>

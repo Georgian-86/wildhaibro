@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CornerBrackets } from "@/components/brand/CornerBrackets";
+import { MyPassLink } from "@/components/brand/MyPassButton";
 import { CrosshairMarker } from "@/components/brand/CrosshairMarker";
 import { PlusDotMatrix } from "@/components/brand/PlusDotMatrix";
 import { eventConfig } from "@/config/event";
@@ -208,6 +209,7 @@ export function Hero() {
             HOW IT WORKS
           </button>
         </motion.div>
+        <MyPassLink className="mt-4" />
       </motion.div>
 
       {/* Fragrance bottles bottom teaser bar */}

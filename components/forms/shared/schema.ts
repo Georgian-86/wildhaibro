@@ -21,7 +21,10 @@ export function checkEmailTypo(email: string): string | null {
   return null;
 }
 
-export const registrationSchema = z.object({
+/** Value of the "Other / not listed" option in the college dropdown. */
+export const OTHER_COLLEGE = "other";
+
+const registrationBase = z.object({
   fullName: z
     .string()
     .min(2, "Name too short")
@@ -35,6 +38,11 @@ export const registrationSchema = z.object({
     .string()
     .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
   collegeId: z.string().min(1, "Pick your college"),
+  collegeOther: z
+    .string()
+    .trim()
+    .max(120, "Keep it under 120 characters")
+    .optional(),
   yearOfStudy: z
     .string()
     .optional()
@@ -55,10 +63,19 @@ export const registrationSchema = z.object({
   consentMarketing: z.boolean().default(false),
 });
 
+export const registrationSchema = registrationBase.superRefine((d, ctx) => {
+  if (d.collegeId === OTHER_COLLEGE && (!d.collegeOther || d.collegeOther.length < 3)) {
+    ctx.addIssue({ code: "custom", path: ["collegeOther"], message: "Type your college name" });
+  }
+  if (d.collegeOther && !/^[\p{L}\p{N}\s.,'&()\-]+$/u.test(d.collegeOther)) {
+    ctx.addIssue({ code: "custom", path: ["collegeOther"], message: "Use letters, numbers and basic punctuation only" });
+  }
+});
+
 export type RegistrationData = z.infer<typeof registrationSchema>;
 
 // For Option C: Rap Name Drop
-export const rapNameSchema = registrationSchema.extend({
+export const rapNameSchema = registrationBase.extend({
   fragrancePick: z.string().min(1, "Pick a fragrance for your rap name"),
 });
 

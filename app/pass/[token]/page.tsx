@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { loadParticipantState } from "@/lib/participant-state";
 import { formatCollegeDate } from "@/lib/colleges";
 import { appBaseUrl } from "@/lib/app-url";
+import { RememberPass } from "@/components/pass/RememberPass";
 import { CheckInWatcher } from "@/components/pass/CheckInWatcher";
 
 export const dynamic = "force-dynamic";
@@ -18,11 +19,12 @@ export default async function PassPage({
 
   const state = await loadParticipantState(token);
   if (!state) notFound();
-  const { participant, college, phase } = state;
+  const { participant, college, phase, claim } = state;
 
   const collegeName = college?.name || participant.college_other || "Campus to be assigned";
-  const venue = college?.venue || "Venue to be announced";
-  const dateStr = college ? formatCollegeDate(college) : "Date to be announced";
+  const other = !college && !!participant.college_other;
+  const venue = college?.venue || (other ? "Any Wild Hai Bro tour stop" : "Venue to be announced");
+  const dateStr = college ? formatCollegeDate(college) : other ? "Walk in on any tour date" : "Date to be announced";
 
   const fullName = participant.full_name;
   const passCode = participant.pass_code;
@@ -46,7 +48,8 @@ export default async function PassPage({
         </div>
       </div>
 
-      {!participant.checked_in_at && <CheckInWatcher token={token} />}
+      <RememberPass token={token} />
+      {!participant.checked_in_at && <CheckInWatcher token={token} openPhase2 />}
       <div className="max-w-4xl mx-auto space-y-16">
         {/* View 1: Digital Gig Ticket (Mobile-first) */}
         <div>
@@ -58,7 +61,7 @@ export default async function PassPage({
               YOUR DIGITAL PASS
             </h1>
             <p className="font-[family-name:var(--font-body)] text-xs sm:text-sm text-bone/60 mt-1">
-              Screenshot this ticket or keep this link saved. Staff scan the QR at the stall to check you in.
+              Screenshot this ticket or keep this link saved. One QR for everything: staff scan it to check you in and again at the sample counter.
             </p>
           </div>
 
@@ -75,6 +78,7 @@ export default async function PassPage({
             endsAt={college?.endsAt}
             checkedIn={!!participant.checked_in_at}
             phase2Done={phase === "claimed"}
+            giftCollected={!!claim?.redeemed_at}
             passUrl={`${appBaseUrl()}/pass/${token}`}
           />
         </div>
