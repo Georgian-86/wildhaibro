@@ -95,15 +95,15 @@ export function HowItWorks() {
               >
                 {/* Top bar with stop number & high-contrast chip */}
                 <div>
-                  <div className="flex items-center justify-between mb-4 pb-2 border-b border-bone/10">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 bg-wild-orange inline-block" />
-                      <span className="font-[family-name:var(--font-display)] text-2xl text-wild-orange">
+                  <div className="flex items-center justify-between gap-2 mb-4 pb-2 border-b border-bone/10">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-2.5 h-2.5 bg-wild-orange inline-block shrink-0" />
+                      <span className="font-[family-name:var(--font-display)] text-xl xl:text-2xl text-wild-orange whitespace-nowrap">
                         STOP {step.num}
                       </span>
                     </div>
                     {/* High contrast badge */}
-                    <span className="text-[11px] font-[family-name:var(--font-label)] font-black px-2.5 py-0.5 bg-wild-orange text-ink uppercase tracking-wider rounded-xs shadow-xs">
+                    <span className="shrink-0 whitespace-nowrap text-[10px] font-[family-name:var(--font-label)] font-black px-2 py-0.5 bg-wild-orange text-ink uppercase tracking-wider rounded-xs shadow-xs">
                       {step.tag}
                     </span>
                   </div>
