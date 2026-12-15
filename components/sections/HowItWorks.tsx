@@ -98,9 +98,8 @@ export function HowItWorks() {
                   <div className="flex items-center justify-between gap-2 mb-4 pb-2 border-b border-bone/10">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="w-2.5 h-2.5 bg-wild-orange inline-block shrink-0" />
-                      <span className="font-[family-name:var(--font-display)] text-xl xl:text-2xl text-wild-orange whitespace-nowrap">
-                        STOP {step.num}
-                      </span>
+                      <span className="font-[family-name:var(--font-label)] text-[11px] font-bold text-bone/50 tracking-widest">STOP</span>
+                      <span className="font-[family-name:var(--font-display)] text-2xl text-wild-orange leading-none">{step.num}</span>
                     </div>
                     {/* High contrast badge */}
                     <span className="shrink-0 whitespace-nowrap text-[10px] font-[family-name:var(--font-label)] font-black px-2 py-0.5 bg-wild-orange text-ink uppercase tracking-wider rounded-xs shadow-xs">
