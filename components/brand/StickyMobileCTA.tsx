@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getSavedPassToken } from "@/lib/saved-pass";
 
 export function StickyMobileCTA() {
   const [heroCtaVisible, setHeroCtaVisible] = useState(true);
   const [formVisible, setFormVisible] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  useEffect(() => setSaved(getSavedPassToken()), []);
 
   useEffect(() => {
     const hero = document.getElementById("hero-cta");
@@ -37,12 +40,21 @@ export function StickyMobileCTA() {
           WILD HAI BRO
         </span>
       </div>
+      {saved ? (
+        <a
+          href={`/pass/${saved}`}
+          className="ml-auto bg-wild-orange text-ink font-[family-name:var(--font-label)] font-bold text-xs uppercase px-5 py-2.5 clip-chamfer-sm shadow-[2px_2px_0px_#000] min-h-[44px] inline-flex items-center whitespace-nowrap"
+        >
+          MY PASS ↗
+        </a>
+      ) : (
       <button
         onClick={scrollToRegister}
         className="ml-auto bg-wild-orange text-ink font-[family-name:var(--font-label)] font-bold text-xs uppercase px-5 py-2.5 clip-chamfer-sm active:translate-x-0.5 shadow-[2px_2px_0px_#000] min-h-[44px] whitespace-nowrap"
       >
         GET YOUR PASS ↗
       </button>
+      )}
     </aside>
   );
 }

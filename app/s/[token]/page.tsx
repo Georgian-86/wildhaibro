@@ -4,6 +4,7 @@ import { SubmissionForm } from "@/components/forms/SubmissionForm";
 import { ClaimFlow } from "@/components/phase2/ClaimFlow";
 import { PhaseNotice } from "@/components/phase2/PhaseNotice";
 import { CheckInWatcher } from "@/components/pass/CheckInWatcher";
+import { RememberPass } from "@/components/pass/RememberPass";
 import { PhaseTracker } from "@/components/phase2/PhaseTracker";
 import { loadParticipantState } from "@/lib/participant-state";
 import { formatCollegeDate, formatDateTime } from "@/lib/colleges";
@@ -11,8 +12,15 @@ import { phase2ClosesAt } from "@/lib/phase";
 
 export const dynamic = "force-dynamic";
 
-export default async function Phase2Page({ params }: { params: Promise<{ token: string }> }) {
+export default async function Phase2Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ welcome?: string }>;
+}) {
   const { token } = await params;
+  const welcome = (await searchParams).welcome === "1";
   const state = await loadParticipantState(token);
   if (!state) notFound();
 
@@ -86,7 +94,13 @@ export default async function Phase2Page({ params }: { params: Promise<{ token: 
         </Link>
         <span className="text-xs font-[family-name:var(--font-label)] text-bone/50 uppercase text-right">{collegeName}</span>
       </div>
+      <RememberPass token={token} />
       <div className="max-w-3xl mx-auto space-y-6">
+        {welcome && phase === "story" && (
+          <p role="status" className="p-3 border border-green-500/50 bg-green-500/10 text-sm text-bone font-[family-name:var(--font-body)]">
+            <strong className="text-green-400">You&apos;re checked in!</strong> Two quick steps and your free Wild Stone sample is yours.
+          </p>
+        )}
         <PhaseTracker checkedIn={!!participant.checked_in_at} phase2Done={phase === "claimed"} />
         {content}
       </div>

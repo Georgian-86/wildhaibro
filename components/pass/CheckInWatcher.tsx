@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
  * when it lands, so Phase 2 appears without a manual reload. Polls only while the tab is
  * visible and stops after 30 minutes.
  */
-export function CheckInWatcher({ token }: { token: string }) {
+export function CheckInWatcher({ token, openPhase2 = false }: { token: string; openPhase2?: boolean }) {
   const router = useRouter();
   useEffect(() => {
     let stopped = false;
@@ -21,7 +21,9 @@ export function CheckInWatcher({ token }: { token: string }) {
         if (data.checkedIn && !stopped) {
           stopped = true;
           navigator.vibrate?.(80);
-          router.refresh();
+          // From the pass, jump straight into Phase 2; elsewhere just re-render.
+          if (openPhase2) router.push(`/s/${token}?welcome=1`);
+          else router.refresh();
         }
       } catch {
         /* offline: try again next tick */
@@ -35,6 +37,6 @@ export function CheckInWatcher({ token }: { token: string }) {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [token, router]);
+  }, [token, router, openPhase2]);
   return null;
 }

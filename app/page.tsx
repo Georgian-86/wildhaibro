@@ -11,6 +11,7 @@ import { WallOfWild } from "@/components/sections/WallOfWild";
 import { FAQ } from "@/components/sections/FAQ";
 import { Footer } from "@/components/sections/Footer";
 import { StickyMobileCTA } from "@/components/brand/StickyMobileCTA";
+import { MyPassButton } from "@/components/brand/MyPassButton";
 import { getColleges } from "@/lib/colleges";
 
 export const revalidate = 60;
@@ -19,6 +20,7 @@ export default async function HomePage() {
   const colleges = await getColleges().catch(() => []);
   return (
     <main className="min-h-screen bg-ink text-bone selection:bg-wild-orange selection:text-ink">
+      <MyPassButton />
       {/* 1. Hero */}
       <Hero />
 

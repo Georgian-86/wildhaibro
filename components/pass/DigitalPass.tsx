@@ -189,7 +189,7 @@ export function DigitalPass({
                 ? "Free gift unlocked! Show this QR at the sample counter."
                 : checkedIn
                   ? "You're checked in. Phase 2 is open below."
-                  : "Show this QR at the Wild Hai Bro stall to check in."}
+                  : "Show this QR at the stall. Keep this page open: Phase 2 opens here the moment you’re scanned."}
             </p>
           </div>
         </div>

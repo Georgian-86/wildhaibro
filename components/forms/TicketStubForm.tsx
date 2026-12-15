@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { savePassToken } from "@/lib/saved-pass";
 import { registrationSchema, checkEmailTypo, RegistrationData, OTHER_COLLEGE } from "./shared/schema";
 import type { College } from "@/lib/college-format";
 import { formatCollegeDay } from "@/lib/college-format";
@@ -78,6 +79,7 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
         passToken: participant?.passToken || "wld_demo",
         passCode: participant?.passCode || "WILD-PASS",
       };
+      if (participant?.passToken) savePassToken(participant.passToken);
       setIssuedPass(passInfo);
       if (onSuccess) onSuccess(passInfo);
     } catch (err: unknown) {
@@ -369,6 +371,12 @@ export function TicketStubForm({ isDemo = true, showReviewHeader = false, onSucc
           >
             {isSubmitting ? "GENERATING PASS..." : "ISSUE MY CAMPUS PASS ↗"}
           </button>
+          <p className="text-center text-xs text-ink/70 font-[family-name:var(--font-body)]">
+            Already registered?{" "}
+            <a href="/find-pass" className="font-bold text-wild-orange underline underline-offset-2">
+              Find my pass
+            </a>
+          </p>
         </form>
       </div>
     </div>
